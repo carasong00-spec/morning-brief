@@ -1,12 +1,10 @@
 {
- "generated_at_kst": "2026-12-04 18:12",
+ "generated_at_kst": "2026-12-04 18:21",
  "us_session_date": "2026-12-03",
  "expected_session_date": "2026-12-03",
  "us_data_stale_or_holiday": false,
  "sample": false,
- "failed_tickers": [
-  "DGS2"
- ],
+ "failed_tickers": [],
  "summary": {
   "sector_leaders": [
    [
@@ -126,20 +124,27 @@
    "group": "변동성",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 21.31,
-   "chg_1d": 15.44,
-   "chg_5d": -10.5,
-   "chg_20d": -16.89,
-   "chg_ytd": 42.54,
+   "last": 21.14,
+   "chg_1d": 14.52,
+   "chg_5d": -11.21,
+   "chg_20d": -17.55,
+   "chg_ytd": 41.4,
    "high_52w": 35.89,
-   "from_52w_high": -40.62
+   "from_52w_high": -41.1
   },
   {
    "ticker": "DGS2",
    "name": "미 국채 2년 (FRED)",
    "group": "금리",
    "kind": "yield",
-   "error": "데이터 없음"
+   "date": "2026-12-02",
+   "last": 4.86,
+   "chg_1d_bp": 2.0,
+   "chg_5d_bp": 23.0,
+   "chg_20d_bp": 27.0,
+   "chg_ytd_bp": 139.0,
+   "high_52w": 4.92,
+   "low_52w": 3.38
   },
   {
    "ticker": "^FVX",
@@ -189,12 +194,12 @@
    "group": "달러·환율",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 105.237,
-   "chg_1d": 0.19,
-   "chg_5d": 1.18,
-   "chg_20d": 3.63,
-   "chg_ytd": 7.08,
-   "high_52w": 105.237,
+   "last": 105.211,
+   "chg_1d": 0.16,
+   "chg_5d": 1.15,
+   "chg_20d": 3.61,
+   "chg_ytd": 7.05,
+   "high_52w": 105.211,
    "from_52w_high": 0.0
   },
   {
@@ -203,7 +208,7 @@
    "group": "달러·환율",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 1322.98,
+   "last": 1322.96,
    "chg_1d": -0.2,
    "chg_5d": -1.53,
    "chg_20d": -2.46,
@@ -217,13 +222,13 @@
    "group": "달러·환율",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 161.041,
-   "chg_1d": 0.29,
-   "chg_5d": 1.1,
-   "chg_20d": 2.25,
-   "chg_ytd": 2.96,
+   "last": 161.067,
+   "chg_1d": 0.3,
+   "chg_5d": 1.12,
+   "chg_20d": 2.27,
+   "chg_ytd": 2.98,
    "high_52w": 163.864,
-   "from_52w_high": -1.72
+   "from_52w_high": -1.71
   },
   {
    "ticker": "CL=F",
@@ -231,13 +236,13 @@
    "group": "원자재",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 83.16,
-   "chg_1d": -1.42,
-   "chg_5d": 0.1,
-   "chg_20d": -8.13,
-   "chg_ytd": 44.83,
+   "last": 83.06,
+   "chg_1d": -1.54,
+   "chg_5d": -0.02,
+   "chg_20d": -8.24,
+   "chg_ytd": 44.65,
    "high_52w": 112.95,
-   "from_52w_high": -26.37
+   "from_52w_high": -26.46
   },
   {
    "ticker": "GC=F",
@@ -245,13 +250,13 @@
    "group": "원자재",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 3663.8,
-   "chg_1d": -2.84,
-   "chg_5d": 0.66,
-   "chg_20d": -10.93,
-   "chg_ytd": -15.6,
+   "last": 3660.1001,
+   "chg_1d": -2.94,
+   "chg_5d": 0.56,
+   "chg_20d": -11.02,
+   "chg_ytd": -15.69,
    "high_52w": 5318.3999,
-   "from_52w_high": -31.11
+   "from_52w_high": -31.18
   },
   {
    "ticker": "HG=F",
@@ -259,13 +264,13 @@
    "group": "원자재",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 5.5655,
-   "chg_1d": -0.93,
-   "chg_5d": 0.88,
-   "chg_20d": -10.94,
-   "chg_ytd": -1.15,
+   "last": 5.569,
+   "chg_1d": -0.87,
+   "chg_5d": 0.94,
+   "chg_20d": -10.88,
+   "chg_ytd": -1.08,
    "high_52w": 6.8035,
-   "from_52w_high": -18.2
+   "from_52w_high": -18.15
   },
   {
    "ticker": "XLK",
@@ -623,17 +628,46 @@
    "group": "기타",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 50836.2109,
-   "chg_1d": -3.65,
-   "chg_5d": -15.22,
-   "chg_20d": -20.73,
-   "chg_ytd": -41.91,
+   "last": 50856.5898,
+   "chg_1d": -3.61,
+   "chg_5d": -15.18,
+   "chg_20d": -20.7,
+   "chg_ytd": -41.88,
    "high_52w": 96929.3281,
-   "from_52w_high": -47.55
+   "from_52w_high": -47.53
   }
  ],
  "fred": {
-  "_note": "FRED_API_KEY 없음 - 건너뜀"
+  "DGS2": {
+   "name": "미 국채 2년 (공식)",
+   "date": "2026-12-02",
+   "value": 4.86,
+   "chg_bp": 2.0
+  },
+  "DGS10": {
+   "name": "미 국채 10년 (공식)",
+   "date": "2026-12-02",
+   "value": 5.07,
+   "chg_bp": 1.0
+  },
+  "DGS30": {
+   "name": "미 국채 30년 (공식)",
+   "date": "2026-12-02",
+   "value": 5.42,
+   "chg_bp": 1.0
+  },
+  "T10Y2Y": {
+   "name": "10년-2년 금리차",
+   "date": "2026-12-03",
+   "value": 0.22,
+   "chg_bp": 1.0
+  },
+  "BAMLH0A0HYM2": {
+   "name": "하이일드 스프레드 (OAS)",
+   "date": "2026-12-02",
+   "value": 3.48,
+   "chg_bp": -3.0
+  }
  },
  "sources": {
   "prices": "Yahoo Finance (yfinance)",
