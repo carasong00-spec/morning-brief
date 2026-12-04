@@ -95,35 +95,57 @@ def _flows_pykrx(market: str, days: int) -> pd.DataFrame:
     return out.tail(days)
 
 
-def _flows_naver(market: str, days: int) -> pd.DataFrame:
-    """네이버 금융 투자자별 매매동향 (일별, 단위 억원)."""
+DEBUG_DIR = None  # collect.py가 docs/data/_debug 로 지정
+
+
+def _naver_page(sosok: str, page: int) -> str:
     import requests
 
-    sosok = {"KOSPI": "01", "KOSDAQ": "02"}[market]
     bizdate = dt.date.today().strftime("%Y%m%d")
-    frames = []
-    for page in (1, 2, 3):
-        url = (f"https://finance.naver.com/sise/investorDealTrendDay.naver"
-               f"?bizdate={bizdate}&sosok={sosok}&page={page}")
-        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://finance.naver.com/"}, timeout=20)
-        r.encoding = "euc-kr"
-        tables = pd.read_html(io.StringIO(r.text))
-        t = max(tables, key=len)
-        frames.append(t)
-    raw = pd.concat(frames)
-    raw.columns = [c[-1] if isinstance(c, tuple) else c for c in raw.columns]
-    raw = raw.rename(columns={raw.columns[0]: "날짜"})
-    raw = raw[raw["날짜"].astype(str).str.match(r"\d{2}\.\d{2}\.\d{2}")]
-    raw["날짜"] = pd.to_datetime(raw["날짜"], format="%y.%m.%d")
+    url = (f"https://finance.naver.com/sise/investorDealTrendDay.naver"
+           f"?bizdate={bizdate}&sosok={sosok}&page={page}")
+    r = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+                                   "Referer": "https://finance.naver.com/sise/sise_trans_style.naver"}, timeout=20)
+    r.encoding = "euc-kr"
+    return r.text
+
+
+def _parse_naver(text: str) -> pd.DataFrame:
+    tables = pd.read_html(io.StringIO(text))
+    t = max(tables, key=len)
+    t.columns = [" ".join(str(x) for x in c) if isinstance(c, tuple) else str(c) for c in t.columns]
+    first = t.columns[0]
+    t = t[t[first].astype(str).str.match(r"\d{2}\.\d{2}\.\d{2}")]
+    if t.empty:
+        raise RuntimeError(f"날짜 행 없음, 열={list(t.columns)}")
+    idx = pd.to_datetime(t[first], format="%y.%m.%d")
     pick = {}
     for want, keys in {"개인": ["개인"], "외국인": ["외국인"], "기관": ["기관계", "기관"]}.items():
-        col = next((c for c in raw.columns if any(str(c).startswith(k) for k in keys)), None)
+        col = next((c for c in t.columns[1:] if any(k in c for k in keys)), None)
         if col is None:
-            raise RuntimeError(f"네이버 표에 {want} 열 없음: {list(raw.columns)}")
-        pick[want] = pd.to_numeric(raw[col].astype(str).str.replace(",", ""), errors="coerce")
-    out = pd.DataFrame(pick)
-    out.index = raw["날짜"]
-    return out.sort_index().drop_duplicates().tail(days)
+            raise RuntimeError(f"{want} 열 없음, 열={list(t.columns)}")
+        pick[want] = pd.to_numeric(t[col].astype(str).str.replace(",", ""), errors="coerce").values
+    return pd.DataFrame(pick, index=idx)
+
+
+def _flows_naver(market: str, days: int) -> pd.DataFrame:
+    """네이버 금융 투자자별 매매동향 (일별, 단위 억원). sosok: 코스피 01, 코스닥 02."""
+    sosok = {"KOSPI": "01", "KOSDAQ": "02"}[market]
+    frames = []
+    for page in (1, 2, 3):
+        text = _naver_page(sosok, page)
+        try:
+            frames.append(_parse_naver(text))
+        except Exception as ex:
+            if DEBUG_DIR is not None and page == 1:
+                DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+                (DEBUG_DIR / f"naver_{market}.html").write_text(text[:200000])
+            raise RuntimeError(f"page {page}: {ex}") from ex
+    out = pd.concat(frames).sort_index()
+    out = out[~out.index.duplicated()]
+    if out.dropna().empty:
+        raise RuntimeError("값이 모두 비어 있음")
+    return out.tail(days)
 
 
 def fetch_flows(days: int = 25) -> tuple[dict, list[str]]:
@@ -135,6 +157,7 @@ def fetch_flows(days: int = 25) -> tuple[dict, list[str]]:
                 if not df.dropna().empty:
                     res[mkt] = {"source": src, "df": df}
                     break
+                notes.append(f"{mkt} 수급 {src}: 빈 결과")
             except Exception as e:  # noqa: BLE001
                 notes.append(f"{mkt} 수급 {src} 실패: {str(e)[:160]}")
     return res, notes

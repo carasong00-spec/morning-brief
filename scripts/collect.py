@@ -469,6 +469,7 @@ def main():
         kr_notes += n
         if not ecos.empty:
             close_kr = close_kr.join(ecos, how="outer")
+        kr.DEBUG_DIR = DATA_DIR / "_debug"
         flows, n = kr.fetch_flows()
         kr_notes += n
     rows_kr = compute_metrics(close_kr, kr.KR_UNIVERSE)
