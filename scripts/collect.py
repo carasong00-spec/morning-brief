@@ -27,6 +27,9 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import collect_kr as kr  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "docs" / "data"
 CHART_DIR = ROOT / "docs" / "charts"
@@ -201,9 +204,9 @@ def _r(x, nd=2):
     return None if x is None or (isinstance(x, float) and math.isnan(x)) else round(float(x), nd)
 
 
-def compute_metrics(close: pd.DataFrame) -> list[dict]:
+def compute_metrics(close: pd.DataFrame, universe=None) -> list[dict]:
     rows = []
-    for t, name, group, kind in UNIVERSE:
+    for t, name, group, kind in (universe or UNIVERSE):
         s = close[t].dropna() if t in close.columns else pd.Series(dtype=float)
         row = {"ticker": t, "name": name, "group": group, "kind": kind}
         if s.empty:
@@ -289,15 +292,15 @@ def _setup_mpl():
     return plt
 
 
-def _footer(fig, sample: bool, asof: str):
-    txt = f"자료: Yahoo Finance · 기준일 {asof}"
+def _footer(fig, sample: bool, asof: str, src: str = "자료: Yahoo Finance"):
+    txt = f"{src} · 기준일 {asof}"
     if sample:
         txt = "※ 샘플 데이터 (실제 시세 아님) · " + txt
     fig.text(0.01, 0.01, txt, fontsize=7.5, color=INK2, ha="left", va="bottom")
 
 
-def chart_indices(plt, close, asof, sample):
-    tick = [("^GSPC", "S&P 500"), ("^IXIC", "나스닥"), ("^RUT", "러셀 2000"), ("^SOX", "반도체(SOX)")]
+def chart_indices(plt, close, asof, sample, tick=None, fname="indices_6m.png", title="주요 지수 6개월 추이 (6개월 전 = 100)"):
+    tick = tick or [("^GSPC", "S&P 500"), ("^IXIC", "나스닥"), ("^RUT", "러셀 2000"), ("^SOX", "반도체(SOX)")]
     start = close.index[-1] - pd.DateOffset(months=6)
     fig, ax = plt.subplots(figsize=(8, 3.6))
     ends = []
@@ -324,7 +327,7 @@ def chart_indices(plt, close, asof, sample):
         ax.annotate(f"{name} {v - 100:+.1f}%", xy=(x, v), xytext=(6, (y - v) / span * 250),
                     textcoords="offset points", fontsize=8.5, color=INK, va="center")
     ax.axhline(100, color=INK2, lw=0.8, ls=(0, (3, 3)))
-    ax.set_title("주요 지수 6개월 추이 (6개월 전 = 100)", loc="left", fontsize=11, color=INK)
+    ax.set_title(title, loc="left", fontsize=11, color=INK)
     ax.legend(loc="upper left", frameon=False, fontsize=8.5, ncol=4)
     ax.margins(x=0.0)
     ax.set_xlim(ax.get_xlim()[0], ax.get_xlim()[1] + (ax.get_xlim()[1] - ax.get_xlim()[0]) * 0.2)
@@ -333,28 +336,30 @@ def chart_indices(plt, close, asof, sample):
     ax.set_xticks([t for t in ax.get_xticks() if t <= plt.matplotlib.dates.date2num(close.index[-1])])
     _footer(fig, sample, asof)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(CHART_DIR / "indices_6m.png")
+    fig.savefig(CHART_DIR / fname)
     plt.close(fig)
 
 
-def chart_sectors(plt, rows, asof, sample):
-    sec = [r for r in rows if r["group"] == "섹터" and r.get("chg_1d") is not None]
+def chart_sectors(plt, rows, asof, sample, group="섹터", fname="sectors_1d.png", title="S&P 500 섹터 ETF 전일 등락률"):
+    sec = [r for r in rows if r["group"] == group and r.get("chg_1d") is not None]
+    if not sec:
+        return
     sec.sort(key=lambda r: r["chg_1d"])
     fig, ax = plt.subplots(figsize=(8, 3.3))
     vals = [r["chg_1d"] for r in sec]
     cols = [UP if v > 0 else DOWN if v < 0 else FLAT for v in vals]
     ax.barh([r["name"] for r in sec], vals, color=cols, height=0.62)
-    lim = max(abs(v) for v in vals) * 1.35 if vals else 1
+    lim = (max(abs(v) for v in vals) or 1) * 1.35
     ax.set_xlim(-lim, lim)
     for i, v in enumerate(vals):
         ax.text(v + (lim * 0.02 if v >= 0 else -lim * 0.02), i, f"{v:+.2f}%", va="center",
                 ha="left" if v >= 0 else "right", fontsize=8.5, color=INK)
     ax.axvline(0, color=INK2, lw=0.8)
     ax.grid(axis="y", visible=False)
-    ax.set_title("S&P 500 섹터 ETF 전일 등락률", loc="left", fontsize=11, color=INK)
+    ax.set_title(title, loc="left", fontsize=11, color=INK)
     _footer(fig, sample, asof)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(CHART_DIR / "sectors_1d.png")
+    fig.savefig(CHART_DIR / fname)
     plt.close(fig)
 
 
@@ -442,10 +447,44 @@ def main():
     fred = {"_note": "샘플 모드"} if args.sample else fetch_fred(os.environ.get("FRED_API_KEY"))
 
     rows = compute_metrics(close)
+    for r in rows:
+        r["market"] = "US"
     spx = next(r for r in rows if r["ticker"] == "^GSPC")
     asof = spx.get("date", "확인 불가")
     exp = expected_session(now_utc.astimezone(ET))
     stale = asof == "확인 불가" or asof < exp.isoformat()
+
+    # ---------------- 국내
+    kr_notes = []
+    if args.sample:
+        close_kr, flows = kr.sample_kr(close.index)
+    else:
+        kr_tickers = [t for t, *_ in kr.KR_UNIVERSE if t not in kr.ECOS_ITEMS]
+        try:
+            close_kr = fetch_yahoo(kr_tickers)
+        except Exception as ex:  # noqa: BLE001
+            close_kr = pd.DataFrame()
+            kr_notes.append(f"야후 국내 시세 실패: {ex}")
+        ecos, n = kr.fetch_ecos(os.environ.get("ECOS_API_KEY"))
+        kr_notes += n
+        if not ecos.empty:
+            close_kr = close_kr.join(ecos, how="outer")
+        flows, n = kr.fetch_flows()
+        kr_notes += n
+    rows_kr = compute_metrics(close_kr, kr.KR_UNIVERSE)
+    for r in rows_kr:
+        r["market"] = "KR"
+        if r["ticker"] in kr.KR_SECTOR_ETF:
+            r["etf"] = kr.KR_SECTOR_ETF[r["ticker"]]
+    kospi = next(r for r in rows_kr if r["ticker"] == "^KS11")
+    kr_asof = kospi.get("date", "확인 불가")
+    exp_kr = (now_utc.astimezone(KST).date() - dt.timedelta(days=1))
+    while exp_kr.weekday() >= 5:
+        exp_kr -= dt.timedelta(days=1)
+    kr_secs = sorted([r for r in rows_kr if r["group"] == "국내 업종" and r.get("chg_1d") is not None],
+                     key=lambda r: r["chg_1d"], reverse=True)
+    kr_big = sorted([r for r in rows_kr if r["group"] == "국내 대형주" and r.get("chg_1d") is not None],
+                    key=lambda r: r["chg_1d"], reverse=True)
 
     failed = [r["ticker"] for r in rows if "error" in r]
     latest = {
@@ -458,14 +497,32 @@ def main():
         "summary": summarize(rows),
         "rows": rows,
         "fred": fred,
-        "sources": {"prices": "Yahoo Finance (yfinance)", "official_rates": "FRED, St. Louis Fed"},
+        "kr": {
+            "session_date": kr_asof,
+            "expected_session_date": exp_kr.isoformat(),
+            "stale_or_holiday": kr_asof == "확인 불가" or kr_asof < exp_kr.isoformat(),
+            "failed_tickers": [r["ticker"] for r in rows_kr if "error" in r],
+            "notes": kr_notes,
+            "rows": rows_kr,
+            "flows": kr.flows_summary(flows),
+            "summary": {
+                "sector_leaders": [(r["name"], r["chg_1d"]) for r in kr_secs[:3]],
+                "sector_laggards": [(r["name"], r["chg_1d"]) for r in kr_secs[-3:][::-1]],
+                "bigcap_best": [(r["name"], r["chg_1d"]) for r in kr_big[:2]],
+                "bigcap_worst": [(r["name"], r["chg_1d"]) for r in kr_big[-2:][::-1]],
+            },
+        },
+        "sources": {"prices": "Yahoo Finance (yfinance)", "official_rates": "FRED, St. Louis Fed",
+                    "kr_rates": "한국은행 ECOS", "kr_flows": "KRX(pykrx) 또는 네이버 금융"},
     }
     (DATA_DIR / "latest.json").write_text(json.dumps(latest, ensure_ascii=False, indent=1))
-    if not args.sample and not stale:
-        (ARCHIVE_DIR / f"{asof}.json").write_text(json.dumps(latest, ensure_ascii=False))
-    # 대시보드용 종가 (평일 기준으로 정렬, 소수 4자리)
+    if not args.sample:
+        (ARCHIVE_DIR / f"{now_utc.astimezone(KST).date().isoformat()}.json").write_text(json.dumps(latest, ensure_ascii=False))
+        append_history(rows + rows_kr, now_utc.astimezone(KST).date().isoformat())
     close.round(4).to_csv(DATA_DIR / "prices.csv", index_label="date")
-    meta = [{"ticker": t, "name": n, "group": g, "kind": k} for t, n, g, k in UNIVERSE]
+    close_kr.round(4).to_csv(DATA_DIR / "prices_kr.csv", index_label="date")
+    meta = [{"ticker": t, "name": n, "group": g, "kind": k, "market": "US"} for t, n, g, k in UNIVERSE]
+    meta += [{"ticker": t, "name": n, "group": g, "kind": k, "market": "KR"} for t, n, g, k in kr.KR_UNIVERSE]
     (DATA_DIR / "universe.json").write_text(json.dumps(meta, ensure_ascii=False))
 
     plt = _setup_mpl()
@@ -473,8 +530,30 @@ def main():
     chart_sectors(plt, rows, asof, args.sample)
     chart_macro(plt, close, asof, args.sample)
     chart_heatmap(plt, rows, asof, args.sample)
+    if not close_kr.empty:
+        chart_indices(plt, close_kr, kr_asof, args.sample,
+                      tick=[("^KS11", "코스피"), ("^KQ11", "코스닥"), ("005930.KS", "삼성전자"), ("000660.KS", "SK하이닉스")],
+                      fname="kr_indices_6m.png", title="국내 지수·대표주 6개월 추이 (6개월 전 = 100)")
+        chart_sectors(plt, rows_kr, kr_asof, args.sample, group="국내 업종", fname="kr_sectors_1d.png",
+                      title="국내 업종 ETF 전일 등락률")
+    kr.chart_flows(plt, flows, kr_asof, args.sample, _footer, SERIES, INK, CHART_DIR)
 
-    print(f"완료: 기준일 {asof} (예상 {exp}), 실패 {len(failed)}개 {failed}, stale={stale}")
+    print(f"완료: 미국 {asof} (예상 {exp}) 실패 {failed} / 국내 {kr_asof} 실패 {latest['kr']['failed_tickers']} "
+          f"수급 {list(latest['kr']['flows'])} / 메모 {kr_notes}")
+
+
+def append_history(rows: list[dict], run_date: str):
+    """매일의 숫자를 한 줄씩 쌓는 CSV (같은 실행일은 덮어씀)."""
+    path = DATA_DIR / "history.csv"
+    cols = ["run_date_kst", "market", "group", "ticker", "name", "date", "last",
+            "chg_1d", "chg_5d", "chg_20d", "chg_ytd", "from_52w_high",
+            "chg_1d_bp", "chg_5d_bp", "chg_20d_bp", "chg_ytd_bp"]
+    new = pd.DataFrame([{**{c: r.get(c) for c in cols}, "run_date_kst": run_date} for r in rows if "error" not in r])[cols]
+    if path.exists():
+        old = pd.read_csv(path)
+        old = old[old["run_date_kst"] != run_date]
+        new = pd.concat([old, new], ignore_index=True)
+    new.to_csv(path, index=False)
 
 
 if __name__ == "__main__":

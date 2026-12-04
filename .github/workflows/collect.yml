@@ -1,8 +1,8 @@
-name: 미국 시장 데이터 수집
+name: 미국·국내 시장 데이터 수집
 
 on:
   schedule:
-    # 21:30 UTC 일~목 = 06:30 KST 월~금 (미국장 마감 30분 뒤)
+    # 21:30 UTC 일~목 = 06:30 KST 월~금 (미국장 마감 30분 뒤, 국내는 전일 종가)
     - cron: "30 21 * * 0-4"
   workflow_dispatch: {}
 
@@ -34,6 +34,7 @@ jobs:
       - name: 데이터 수집과 차트 생성
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
         run: python scripts/collect.py
 
       - name: 결과 저장
