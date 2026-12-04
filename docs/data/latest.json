@@ -1,10 +1,12 @@
 {
- "generated_at_kst": "2026-12-04 18:08",
+ "generated_at_kst": "2026-12-04 18:12",
  "us_session_date": "2026-12-03",
  "expected_session_date": "2026-12-03",
  "us_data_stale_or_holiday": false,
  "sample": false,
- "failed_tickers": [],
+ "failed_tickers": [
+  "DGS2"
+ ],
  "summary": {
   "sector_leaders": [
    [
@@ -124,27 +126,20 @@
    "group": "변동성",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 21.4,
-   "chg_1d": 15.93,
-   "chg_5d": -10.12,
-   "chg_20d": -16.54,
-   "chg_ytd": 43.14,
+   "last": 21.31,
+   "chg_1d": 15.44,
+   "chg_5d": -10.5,
+   "chg_20d": -16.89,
+   "chg_ytd": 42.54,
    "high_52w": 35.89,
-   "from_52w_high": -40.37
+   "from_52w_high": -40.62
   },
   {
-   "ticker": "2YY=F",
-   "name": "미 국채 2년",
+   "ticker": "DGS2",
+   "name": "미 국채 2년 (FRED)",
    "group": "금리",
    "kind": "yield",
-   "date": "2026-11-29",
-   "last": 4.832,
-   "chg_1d_bp": null,
-   "chg_5d_bp": null,
-   "chg_20d_bp": null,
-   "chg_ytd_bp": null,
-   "high_52w": 4.832,
-   "low_52w": 4.832
+   "error": "데이터 없음"
   },
   {
    "ticker": "^FVX",
@@ -194,12 +189,12 @@
    "group": "달러·환율",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 105.252,
-   "chg_1d": 0.2,
-   "chg_5d": 1.19,
-   "chg_20d": 3.65,
-   "chg_ytd": 7.09,
-   "high_52w": 105.252,
+   "last": 105.237,
+   "chg_1d": 0.19,
+   "chg_5d": 1.18,
+   "chg_20d": 3.63,
+   "chg_ytd": 7.08,
+   "high_52w": 105.237,
    "from_52w_high": 0.0
   },
   {
@@ -208,13 +203,13 @@
    "group": "달러·환율",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 1322.29,
-   "chg_1d": -0.25,
-   "chg_5d": -1.58,
-   "chg_20d": -2.51,
-   "chg_ytd": -8.04,
+   "last": 1322.98,
+   "chg_1d": -0.2,
+   "chg_5d": -1.53,
+   "chg_20d": -2.46,
+   "chg_ytd": -7.99,
    "high_52w": 1554.48,
-   "from_52w_high": -14.94
+   "from_52w_high": -14.89
   },
   {
    "ticker": "JPY=X",
@@ -222,7 +217,7 @@
    "group": "달러·환율",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 161.039,
+   "last": 161.041,
    "chg_1d": 0.29,
    "chg_5d": 1.1,
    "chg_20d": 2.25,
@@ -250,13 +245,13 @@
    "group": "원자재",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 3663.3,
-   "chg_1d": -2.85,
-   "chg_5d": 0.65,
-   "chg_20d": -10.94,
-   "chg_ytd": -15.61,
+   "last": 3663.8,
+   "chg_1d": -2.84,
+   "chg_5d": 0.66,
+   "chg_20d": -10.93,
+   "chg_ytd": -15.6,
    "high_52w": 5318.3999,
-   "from_52w_high": -31.12
+   "from_52w_high": -31.11
   },
   {
    "ticker": "HG=F",
@@ -264,13 +259,13 @@
    "group": "원자재",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 5.56,
-   "chg_1d": -1.03,
-   "chg_5d": 0.78,
-   "chg_20d": -11.03,
-   "chg_ytd": -1.24,
+   "last": 5.5655,
+   "chg_1d": -0.93,
+   "chg_5d": 0.88,
+   "chg_20d": -10.94,
+   "chg_ytd": -1.15,
    "high_52w": 6.8035,
-   "from_52w_high": -18.28
+   "from_52w_high": -18.2
   },
   {
    "ticker": "XLK",
@@ -628,13 +623,13 @@
    "group": "기타",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 50936.3906,
-   "chg_1d": -3.46,
-   "chg_5d": -15.05,
-   "chg_20d": -20.57,
-   "chg_ytd": -41.79,
+   "last": 50836.2109,
+   "chg_1d": -3.65,
+   "chg_5d": -15.22,
+   "chg_20d": -20.73,
+   "chg_ytd": -41.91,
    "high_52w": 96929.3281,
-   "from_52w_high": -47.45
+   "from_52w_high": -47.55
   }
  ],
  "fred": {
