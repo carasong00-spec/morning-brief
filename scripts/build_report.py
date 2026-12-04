@@ -32,7 +32,7 @@ SNAPSHOT = [
     ("달러·원자재", ["DX-Y.NYB", "KRW=X", "CL=F", "GC=F", "HG=F"]),
 ]
 KR_SNAPSHOT = [
-    ("지수", ["^KS11", "^KQ11", "^KS200"]),
+    ("지수", ["^KS11", "^KQ11"]),
     ("금리·환율", ["KTB3Y", "KTB10Y", "KRW=X"]),
     ("대형주", ["005930.KS", "000660.KS", "373220.KS", "207940.KS", "005380.KS",
              "012450.KS", "329180.KS", "105560.KS", "035420.KS", "068270.KS"]),
@@ -273,6 +273,7 @@ img { width: 100%; display: block; object-fit: contain; }
 .warn { background: #fff8e6; border-left: 3pt solid #fbb315; padding: 3pt 8pt; font-size: 8pt; margin-top: 5pt; }
 .small { font-size: 7.6pt; color: #666; }
 .pb { break-before: page; }
+.fig { break-inside: avoid; }
 .tight th, .tight td { font-size: 7.2pt; padding: 0.9pt 2.5pt; }
 .tight tr.g td { padding-top: 3pt; }
 .strategy { background: #f4f6f9; border-left: 3pt solid #0e3d7e; padding: 8pt 10pt; font-size: 9.4pt; }
@@ -307,7 +308,8 @@ def build_pdf_html(L, C) -> str:
         for x in C.get("calendar", []))
     issues = "".join(f'<div class="box"><div class="t">{e(i["title"])}</div><div>{e(i["body"])}</div></div>' for i in C.get("issues", []))
     kr_issues = "".join(f'<div class="box"><div class="t">{e(i["title"])}</div><div>{e(i["body"])}</div></div>' for i in C.get("kr_issues", []))
-    src = "".join(f'<li>{e(s["title"])} — {e(s["url"])}</li>' for s in C.get("sources", []))
+    from urllib.parse import urlparse
+    src = "".join(f'<li>{e(s["title"])} ({e(urlparse(s["url"]).netloc.replace("www.", ""))})</li>' for s in C.get("sources", []))
     fred = L.get("fred", {})
     fred_rows = "".join(
         f'<tr><td>{e(v["name"])}</td><td>{fmt(v.get("value"), 2)}%</td><td>{chg(v.get("chg_bp"), "bp", 1)}</td><td>{e(v.get("date",""))}</td></tr>'
@@ -340,21 +342,18 @@ def build_pdf_html(L, C) -> str:
   <div><h2>간밤 시장: 왜 움직였나</h2><ul>{bullets(C.get('why_moved', []))}</ul></div>
   <div><h2>주요 이슈</h2>{issues}</div>
 </div>
-<h2>주요 지수 추이</h2>{chart('indices_6m.png', 'c-idx')}
-<h2>섹터 등락</h2>{chart('sectors_1d.png', 'c-sec')}
-<h2>금리·달러·유가 (3개월)</h2>{chart('macro_3m.png', 'c-mac')}
+<div class="fig"><h2>주요 지수 추이</h2>{chart('indices_6m.png', 'c-idx')}</div>
+<div class="fig"><h2>섹터 등락</h2>{chart('sectors_1d.png', 'c-sec')}</div>
+<div class="fig"><h2>금리·달러·유가 (3개월)</h2>{chart('macro_3m.png', 'c-mac')}</div>
+<div class="fig"><h2>미국 섹터 기간별 수익률</h2>{chart('sector_heatmap.png', 'c-heat')}</div>
 
-<div class="pb p2"></div>
-<h2>미국 섹터 기간별 수익률</h2>{chart('sector_heatmap.png', 'c-heat')}
-<div class="sec" style="margin-top:10pt">🇰🇷 국내 시장</div>
+<div class="fig"><div class="sec" style="margin-top:10pt">🇰🇷 국내 시장</div>
 <div class="cols">
   <div><h2>전일 국내 시장: 왜 움직였나</h2><ul>{bullets(C.get('kr_why', []))}</ul>{('<h2>국내 이슈</h2>' + kr_issues) if kr_issues else ''}</div>
   <div>{flows_html}</div>
-</div>
-<h2>국내 지수·대표주 추이</h2>{chart('kr_indices_6m.png', 'c-kidx')}
-
-<div class="pb"></div>
-<div class="cols">
+</div></div>
+<div class="fig"><h2>국내 지수·대표주 추이</h2>{chart('kr_indices_6m.png', 'c-kidx')}</div>
+<div class="cols fig">
   <div><h2>국내 업종 등락</h2>{chart('kr_sectors_1d.png', 'c-half')}</div>
   <div><h2>코스피 투자자별 누적 순매수</h2>{chart('kr_flows_20d.png', 'c-half')}</div>
 </div>

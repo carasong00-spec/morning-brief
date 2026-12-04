@@ -1,7 +1,7 @@
 """국내 시장 데이터 (collect.py에서 불러 씀).
 
   - yfinance : 코스피·코스닥·코스피200, 대형주, 업종 ETF 종가
-  - 투자자별 매매동향 : pykrx(KRX) → 실패하면 네이버 금융 페이지
+  - 투자자별 매매동향 : 다음 금융 → 실패하면 네이버페이 증권 (flows_kr.csv에 매일 누적)
   - 한국은행 ECOS : 국고채 3년·10년 (ECOS_API_KEY 필요)
 """
 from __future__ import annotations
@@ -240,7 +240,8 @@ def _flows_daum(market: str, days: int) -> pd.DataFrame:
 def fetch_flows(days: int = 25) -> tuple[dict, list[str]]:
     res, notes = {}, []
     for mkt in ("KOSPI", "KOSDAQ"):
-        for src, fn in (("KRX(pykrx)", _flows_pykrx), ("다음 금융", _flows_daum), ("네이버페이 증권", _flows_npay)):
+        # KRX(pykrx)는 2026년 12월 기준 빈 결과만 돌려줘서 뺌. 다음 금융 → 네이버페이 증권 순서로 시도
+        for src, fn in (("다음 금융", _flows_daum), ("네이버페이 증권", _flows_npay)):
             try:
                 df = fn(mkt, days)
                 if not df.dropna().empty:
