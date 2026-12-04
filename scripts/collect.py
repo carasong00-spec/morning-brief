@@ -43,7 +43,7 @@ UNIVERSE: list[tuple[str, str, str, str]] = [
     ("^RUT", "러셀 2000", "지수", "price"),
     ("^SOX", "필라델피아 반도체", "지수", "price"),
     ("^VIX", "VIX", "변동성", "price"),
-    ("2YY=F", "미 국채 2년", "금리", "yield"),
+    ("DGS2", "미 국채 2년 (FRED)", "금리", "yield"),  # 야후에 믿을 만한 2년물이 없어 FRED 공식 금리 사용 (하루 늦을 수 있음)
     ("^FVX", "미 국채 5년", "금리", "yield"),
     ("^TNX", "미 국채 10년", "금리", "yield"),
     ("^TYX", "미 국채 30년", "금리", "yield"),
@@ -119,6 +119,23 @@ def fetch_yahoo(tickers: list[str]) -> pd.DataFrame:
     return close.sort_index()
 
 
+FRED_IN_TABLE = ["DGS2"]  # 표에 직접 넣는 FRED 시리즈 (UNIVERSE에 같은 이름으로 등록)
+
+
+def fetch_fred_history(api_key: str | None, sid: str) -> pd.Series:
+    if not api_key:
+        return pd.Series(dtype=float)
+    import requests
+
+    start = (dt.date.today() - dt.timedelta(days=760)).isoformat()
+    r = requests.get("https://api.stlouisfed.org/fred/series/observations",
+                     params={"series_id": sid, "api_key": api_key, "file_type": "json",
+                             "observation_start": start}, timeout=30)
+    r.raise_for_status()
+    obs = [(o["date"], float(o["value"])) for o in r.json()["observations"] if o["value"] not in (".", "")]
+    return pd.Series({pd.Timestamp(d): v for d, v in obs}, dtype=float)
+
+
 def fetch_fred(api_key: str | None) -> dict:
     if not api_key:
         return {"_note": "FRED_API_KEY 없음 - 건너뜀"}
@@ -150,13 +167,13 @@ def sample_prices() -> pd.DataFrame:
     end = pd.Timestamp.today().normalize()
     idx = pd.bdate_range(end=end - pd.offsets.BDay(1), periods=505)
     base = {"^GSPC": 6800, "^IXIC": 23000, "^DJI": 48000, "^RUT": 2400, "^SOX": 7000,
-            "^VIX": 16, "2YY=F": 3.6, "^FVX": 3.8, "^TNX": 4.2, "^TYX": 4.8,
+            "^VIX": 16, "DGS2": 3.6, "^FVX": 3.8, "^TNX": 4.2, "^TYX": 4.8,
             "DX-Y.NYB": 100, "KRW=X": 1400, "JPY=X": 150, "CL=F": 70, "GC=F": 3500,
             "HG=F": 5.0, "BTC-USD": 95000}
     cols = {}
     for t, *_ in UNIVERSE:
         start = base.get(t, rng.uniform(50, 500))
-        if t in ("2YY=F", "^FVX", "^TNX", "^TYX"):
+        if t in ("DGS2", "^FVX", "^TNX", "^TYX"):
             steps = rng.normal(0, 0.04, len(idx))
             cols[t] = np.clip(start + np.cumsum(steps), 2.5, 6)
         elif t == "^VIX":
@@ -412,8 +429,16 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
 
     now_utc = dt.datetime.now(dt.timezone.utc)
-    tickers = [t for t, *_ in UNIVERSE]
+    tickers = [t for t, *_ in UNIVERSE if t not in FRED_IN_TABLE]
     close = sample_prices() if args.sample else fetch_yahoo(tickers)
+    if not args.sample:
+        for sid in FRED_IN_TABLE:
+            try:
+                s = fetch_fred_history(os.environ.get("FRED_API_KEY"), sid)
+                if not s.empty:
+                    close = close.join(s.rename(sid), how="outer")
+            except Exception as ex:  # noqa: BLE001
+                print(f"[warn] FRED {sid} 실패: {ex}", file=sys.stderr)
     fred = {"_note": "샘플 모드"} if args.sample else fetch_fred(os.environ.get("FRED_API_KEY"))
 
     rows = compute_metrics(close)

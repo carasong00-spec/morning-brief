@@ -209,7 +209,7 @@ function drawCmp(n, name){
 }
 
 function drawRates(n){
-  const R=[['2YY=F','2년'],['^FVX','5년'],['^TNX','10년'],['^TYX','30년']];
+  const R=[['DGS2','2년'],['^FVX','5년'],['^TNX','10년'],['^TYX','30년']];
   const base = series('^TNX',n);
   const labels = base.map(p=>p[0]);
   const sets = R.map(([t,nm],i)=>{ const m=Object.fromEntries(series(t,n));

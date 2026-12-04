@@ -27,7 +27,7 @@ EMAIL_CHARTS = ["indices_6m.png", "sectors_1d.png", "macro_3m.png"]  # cid:att1,
 
 SNAPSHOT = [  # 메일·PDF 첫 표에 들어갈 항목
     ("지수", ["^GSPC", "^IXIC", "^DJI", "^RUT", "^SOX"]),
-    ("변동성·금리", ["^VIX", "2YY=F", "^TNX", "^TYX"]),
+    ("변동성·금리", ["^VIX", "DGS2", "^TNX", "^TYX"]),
     ("달러·원자재", ["DX-Y.NYB", "KRW=X", "CL=F", "GC=F", "HG=F"]),
 ]
 
