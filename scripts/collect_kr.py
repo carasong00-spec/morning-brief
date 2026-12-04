@@ -148,10 +148,99 @@ def _flows_naver(market: str, days: int) -> pd.DataFrame:
     return out.tail(days)
 
 
+def _save_debug(name: str, text: str):
+    if DEBUG_DIR is not None:
+        DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+        (DEBUG_DIR / name).write_text(text[:60000])
+
+
+def _num(v):
+    if v is None:
+        return np.nan
+    if isinstance(v, (int, float)):
+        return float(v)
+    t = str(v).replace(",", "").replace("억", "").replace("+", "").strip()
+    try:
+        return float(t)
+    except ValueError:
+        return np.nan
+
+
+def _find_records(obj):
+    """JSON 안에서 투자자별 값이 들어 있는 dict 목록을 찾는다."""
+    if isinstance(obj, list) and obj and isinstance(obj[0], dict):
+        keys = " ".join(obj[0].keys()).lower()
+        if ("foreign" in keys) and ("institution" in keys or "organ" in keys):
+            return obj
+    if isinstance(obj, dict):
+        for v in obj.values():
+            r = _find_records(v)
+            if r:
+                return r
+    if isinstance(obj, list):
+        for v in obj:
+            r = _find_records(v)
+            if r:
+                return r
+    return None
+
+
+def _records_to_df(recs) -> pd.DataFrame:
+    k0 = recs[0].keys()
+    def key(*subs, avoid=()):
+        for k in k0:
+            kl = k.lower()
+            if any(s_ in kl for s_ in subs) and not any(a in kl for a in avoid):
+                return k
+        return None
+    kd = key("bizdate", "date", "tradedate")
+    kf = key("foreign")
+    ki = key("institution", "organ")
+    kp = key("personal", "individual", "indi")
+    if not all([kd, kf, ki, kp]):
+        raise RuntimeError(f"키를 못 찾음: {list(k0)}")
+    rows = []
+    for r in recs:
+        d = str(r[kd]).replace("-", "").replace(".", "")[:8]
+        rows.append({"date": pd.to_datetime(d, format="%Y%m%d", errors="coerce"),
+                     "개인": _num(r[kp]), "외국인": _num(r[kf]), "기관": _num(r[ki])})
+    df = pd.DataFrame(rows).dropna(subset=["date"]).set_index("date").sort_index()
+    med = df.abs().median().median()
+    if med > 1e8:      # 원 단위
+        df = df / 1e8
+    elif med > 1e5:    # 백만원 단위
+        df = df / 100
+    return df
+
+
+def _flows_npay(market: str, days: int) -> pd.DataFrame:
+    import requests
+
+    url = f"https://m.stock.naver.com/api/index/{market}/integration"
+    r = requests.get(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://m.stock.naver.com/"}, timeout=20)
+    _save_debug(f"npay_{market}.json", r.text)
+    recs = _find_records(r.json())
+    if not recs:
+        raise RuntimeError("투자자 목록 없음")
+    return _records_to_df(recs).tail(days)
+
+
+def _flows_daum(market: str, days: int) -> pd.DataFrame:
+    import requests
+
+    url = f"https://finance.daum.net/api/investor/{market}/days?page=1&perPage={days}"
+    r = requests.get(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://finance.daum.net/domestic/investors"}, timeout=20)
+    _save_debug(f"daum_{market}.json", r.text)
+    recs = _find_records(r.json())
+    if not recs:
+        raise RuntimeError("투자자 목록 없음")
+    return _records_to_df(recs).tail(days)
+
+
 def fetch_flows(days: int = 25) -> tuple[dict, list[str]]:
     res, notes = {}, []
     for mkt in ("KOSPI", "KOSDAQ"):
-        for src, fn in (("KRX(pykrx)", _flows_pykrx), ("네이버 금융", _flows_naver)):
+        for src, fn in (("KRX(pykrx)", _flows_pykrx), ("다음 금융", _flows_daum), ("네이버페이 증권", _flows_npay)):
             try:
                 df = fn(mkt, days)
                 if not df.dropna().empty:
@@ -161,6 +250,26 @@ def fetch_flows(days: int = 25) -> tuple[dict, list[str]]:
             except Exception as e:  # noqa: BLE001
                 notes.append(f"{mkt} 수급 {src} 실패: {str(e)[:160]}")
     return res, notes
+
+
+def merge_flow_history(flows: dict, path) -> dict:
+    """받아 온 수급을 docs/data/flows_kr.csv에 쌓고, 쌓인 이력 전체를 돌려준다 (최근 며칠만 주는 출처 대비)."""
+    old = pd.read_csv(path, parse_dates=["date"]) if path.exists() else pd.DataFrame(columns=["market", "date", *INVESTORS])
+    new = [old]
+    for mkt, v in flows.items():
+        d = v["df"].reset_index()
+        d.columns = ["date", *INVESTORS]
+        d["market"] = mkt
+        new.append(d)
+    allf = pd.concat(new, ignore_index=True)
+    allf["date"] = pd.to_datetime(allf["date"])
+    allf = allf.drop_duplicates(["market", "date"], keep="last").sort_values(["market", "date"])
+    allf[["market", "date", *INVESTORS]].to_csv(path, index=False, date_format="%Y-%m-%d")
+    out = {}
+    for mkt, v in flows.items():
+        h = allf[allf["market"] == mkt].set_index("date")[INVESTORS]
+        out[mkt] = {"source": v["source"], "df": h.tail(60)}
+    return out
 
 
 def flows_summary(flows: dict) -> dict:
@@ -173,8 +282,9 @@ def flows_summary(flows: dict) -> dict:
         out[mkt] = {
             "source": v["source"], "unit": "억원", "date": df.index[-1].strftime("%Y-%m-%d"),
             "latest": {k: round(float(last[k])) for k in INVESTORS},
-            "sum_5d": {k: round(float(df[k].tail(5).sum())) for k in INVESTORS},
-            "sum_20d": {k: round(float(df[k].tail(20).sum())) for k in INVESTORS},
+            "sum_5d": {k: round(float(df[k].tail(5).sum())) for k in INVESTORS} if len(df) >= 5 else None,
+            "sum_20d": {k: round(float(df[k].tail(20).sum())) for k in INVESTORS} if len(df) >= 20 else None,
+            "days_available": int(len(df)),
             "foreign_streak": _streak(df["외국인"]),
             "series": [{"date": d.strftime("%Y-%m-%d"), **{k: round(float(r[k])) for k in INVESTORS}}
                        for d, r in df.tail(20).iterrows()],
@@ -221,6 +331,8 @@ def chart_flows(plt, flows: dict, asof: str, sample: bool, footer, colors, ink, 
     if "KOSPI" not in flows:
         return
     df = flows["KOSPI"]["df"].dropna().tail(20)
+    if len(df) < 3:
+        return
     cum = df.cumsum() / 1e4  # 억원 → 조원
     fig, ax = plt.subplots(figsize=(8, 3.3))
     ends = []

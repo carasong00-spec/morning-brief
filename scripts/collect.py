@@ -472,6 +472,8 @@ def main():
         kr.DEBUG_DIR = DATA_DIR / "_debug"
         flows, n = kr.fetch_flows()
         kr_notes += n
+        if flows:
+            flows = kr.merge_flow_history(flows, DATA_DIR / "flows_kr.csv")
     rows_kr = compute_metrics(close_kr, kr.KR_UNIVERSE)
     for r in rows_kr:
         r["market"] = "KR"
