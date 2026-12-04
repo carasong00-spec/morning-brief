@@ -1,5 +1,5 @@
 {
- "generated_at_kst": "2026-12-04 18:21",
+ "generated_at_kst": "2026-12-04 18:40",
  "us_session_date": "2026-12-03",
  "expected_session_date": "2026-12-03",
  "us_data_stale_or_holiday": false,
@@ -60,7 +60,8 @@
    "chg_20d": -3.68,
    "chg_ytd": 8.19,
    "high_52w": 7818.9302,
-   "from_52w_high": -5.28
+   "from_52w_high": -5.28,
+   "market": "US"
   },
   {
    "ticker": "^IXIC",
@@ -74,7 +75,8 @@
    "chg_20d": -3.74,
    "chg_ytd": 6.59,
    "high_52w": 27599.7891,
-   "from_52w_high": -10.24
+   "from_52w_high": -10.24,
+   "market": "US"
   },
   {
    "ticker": "^DJI",
@@ -88,7 +90,8 @@
    "chg_20d": -4.12,
    "chg_ytd": 6.44,
    "high_52w": 54349.1211,
-   "from_52w_high": -5.87
+   "from_52w_high": -5.87,
+   "market": "US"
   },
   {
    "ticker": "^RUT",
@@ -102,7 +105,8 @@
    "chg_20d": -2.74,
    "chg_ytd": 11.96,
    "high_52w": 3068.4199,
-   "from_52w_high": -9.44
+   "from_52w_high": -9.44,
+   "market": "US"
   },
   {
    "ticker": "^SOX",
@@ -116,7 +120,8 @@
    "chg_20d": -2.59,
    "chg_ytd": 41.21,
    "high_52w": 14634.7197,
-   "from_52w_high": -31.65
+   "from_52w_high": -31.65,
+   "market": "US"
   },
   {
    "ticker": "^VIX",
@@ -124,13 +129,14 @@
    "group": "변동성",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 21.14,
-   "chg_1d": 14.52,
-   "chg_5d": -11.21,
-   "chg_20d": -17.55,
-   "chg_ytd": 41.4,
+   "last": 21.06,
+   "chg_1d": 14.08,
+   "chg_5d": -11.55,
+   "chg_20d": -17.86,
+   "chg_ytd": 40.87,
    "high_52w": 35.89,
-   "from_52w_high": -41.1
+   "from_52w_high": -41.32,
+   "market": "US"
   },
   {
    "ticker": "DGS2",
@@ -144,7 +150,8 @@
    "chg_20d_bp": 27.0,
    "chg_ytd_bp": 139.0,
    "high_52w": 4.92,
-   "low_52w": 3.38
+   "low_52w": 3.38,
+   "market": "US"
   },
   {
    "ticker": "^FVX",
@@ -158,7 +165,8 @@
    "chg_20d_bp": 23.4,
    "chg_ytd_bp": 120.1,
    "high_52w": 5.089,
-   "low_52w": 3.512
+   "low_52w": 3.512,
+   "market": "US"
   },
   {
    "ticker": "^TNX",
@@ -172,7 +180,8 @@
    "chg_20d_bp": 18.2,
    "chg_ytd_bp": 91.3,
    "high_52w": 5.311,
-   "low_52w": 3.962
+   "low_52w": 3.962,
+   "market": "US"
   },
   {
    "ticker": "^TYX",
@@ -186,7 +195,8 @@
    "chg_20d_bp": 13.6,
    "chg_ytd_bp": 57.8,
    "high_52w": 5.665,
-   "low_52w": 4.633
+   "low_52w": 4.633,
+   "market": "US"
   },
   {
    "ticker": "DX-Y.NYB",
@@ -194,13 +204,14 @@
    "group": "달러·환율",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 105.211,
-   "chg_1d": 0.16,
-   "chg_5d": 1.15,
-   "chg_20d": 3.61,
-   "chg_ytd": 7.05,
-   "high_52w": 105.211,
-   "from_52w_high": 0.0
+   "last": 105.249,
+   "chg_1d": 0.2,
+   "chg_5d": 1.19,
+   "chg_20d": 3.64,
+   "chg_ytd": 7.09,
+   "high_52w": 105.249,
+   "from_52w_high": 0.0,
+   "market": "US"
   },
   {
    "ticker": "KRW=X",
@@ -208,13 +219,14 @@
    "group": "달러·환율",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 1322.96,
-   "chg_1d": -0.2,
-   "chg_5d": -1.53,
-   "chg_20d": -2.46,
-   "chg_ytd": -7.99,
+   "last": 1323.29,
+   "chg_1d": -0.17,
+   "chg_5d": -1.51,
+   "chg_20d": -2.44,
+   "chg_ytd": -7.97,
    "high_52w": 1554.48,
-   "from_52w_high": -14.89
+   "from_52w_high": -14.87,
+   "market": "US"
   },
   {
    "ticker": "JPY=X",
@@ -222,13 +234,14 @@
    "group": "달러·환율",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 161.067,
-   "chg_1d": 0.3,
-   "chg_5d": 1.12,
-   "chg_20d": 2.27,
-   "chg_ytd": 2.98,
+   "last": 161.051,
+   "chg_1d": 0.29,
+   "chg_5d": 1.11,
+   "chg_20d": 2.26,
+   "chg_ytd": 2.97,
    "high_52w": 163.864,
-   "from_52w_high": -1.71
+   "from_52w_high": -1.72,
+   "market": "US"
   },
   {
    "ticker": "CL=F",
@@ -236,13 +249,14 @@
    "group": "원자재",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 83.06,
-   "chg_1d": -1.54,
-   "chg_5d": -0.02,
-   "chg_20d": -8.24,
-   "chg_ytd": 44.65,
+   "last": 82.8,
+   "chg_1d": -1.85,
+   "chg_5d": -0.34,
+   "chg_20d": -8.53,
+   "chg_ytd": 44.2,
    "high_52w": 112.95,
-   "from_52w_high": -26.46
+   "from_52w_high": -26.69,
+   "market": "US"
   },
   {
    "ticker": "GC=F",
@@ -250,13 +264,14 @@
    "group": "원자재",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 3660.1001,
-   "chg_1d": -2.94,
-   "chg_5d": 0.56,
-   "chg_20d": -11.02,
-   "chg_ytd": -15.69,
+   "last": 3658.7,
+   "chg_1d": -2.98,
+   "chg_5d": 0.52,
+   "chg_20d": -11.06,
+   "chg_ytd": -15.72,
    "high_52w": 5318.3999,
-   "from_52w_high": -31.18
+   "from_52w_high": -31.21,
+   "market": "US"
   },
   {
    "ticker": "HG=F",
@@ -264,13 +279,14 @@
    "group": "원자재",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 5.569,
-   "chg_1d": -0.87,
-   "chg_5d": 0.94,
-   "chg_20d": -10.88,
-   "chg_ytd": -1.08,
+   "last": 5.5715,
+   "chg_1d": -0.83,
+   "chg_5d": 0.99,
+   "chg_20d": -10.84,
+   "chg_ytd": -1.04,
    "high_52w": 6.8035,
-   "from_52w_high": -18.15
+   "from_52w_high": -18.11,
+   "market": "US"
   },
   {
    "ticker": "XLK",
@@ -284,7 +300,8 @@
    "chg_20d": -5.33,
    "chg_ytd": 16.06,
    "high_52w": 202.0,
-   "from_52w_high": -17.28
+   "from_52w_high": -17.28,
+   "market": "US"
   },
   {
    "ticker": "XLC",
@@ -298,7 +315,8 @@
    "chg_20d": 3.5,
    "chg_ytd": -7.72,
    "high_52w": 120.08,
-   "from_52w_high": -9.54
+   "from_52w_high": -9.54,
+   "market": "US"
   },
   {
    "ticker": "XLY",
@@ -312,7 +330,8 @@
    "chg_20d": -1.28,
    "chg_ytd": 1.14,
    "high_52w": 124.52,
-   "from_52w_high": -3.01
+   "from_52w_high": -3.01,
+   "market": "US"
   },
   {
    "ticker": "XLP",
@@ -326,7 +345,8 @@
    "chg_20d": -0.26,
    "chg_ytd": 18.05,
    "high_52w": 92.68,
-   "from_52w_high": -1.06
+   "from_52w_high": -1.06,
+   "market": "US"
   },
   {
    "ticker": "XLV",
@@ -340,7 +360,8 @@
    "chg_20d": -3.76,
    "chg_ytd": 17.91,
    "high_52w": 189.66,
-   "from_52w_high": -3.76
+   "from_52w_high": -3.76,
+   "market": "US"
   },
   {
    "ticker": "XLF",
@@ -354,7 +375,8 @@
    "chg_20d": -4.39,
    "chg_ytd": 3.34,
    "high_52w": 59.2,
-   "from_52w_high": -4.39
+   "from_52w_high": -4.39,
+   "market": "US"
   },
   {
    "ticker": "XLI",
@@ -368,7 +390,8 @@
    "chg_20d": 1.68,
    "chg_ytd": 11.08,
    "high_52w": 186.51,
-   "from_52w_high": -7.62
+   "from_52w_high": -7.62,
+   "market": "US"
   },
   {
    "ticker": "XLE",
@@ -382,7 +405,8 @@
    "chg_20d": -1.09,
    "chg_ytd": 40.53,
    "high_52w": 70.02,
-   "from_52w_high": -10.27
+   "from_52w_high": -10.27,
+   "market": "US"
   },
   {
    "ticker": "XLB",
@@ -396,7 +420,8 @@
    "chg_20d": -3.15,
    "chg_ytd": 15.1,
    "high_52w": 53.9,
-   "from_52w_high": -3.15
+   "from_52w_high": -3.15,
+   "market": "US"
   },
   {
    "ticker": "XLU",
@@ -410,7 +435,8 @@
    "chg_20d": 2.38,
    "chg_ytd": 4.59,
    "high_52w": 47.73,
-   "from_52w_high": -6.45
+   "from_52w_high": -6.45,
+   "market": "US"
   },
   {
    "ticker": "XLRE",
@@ -424,7 +450,8 @@
    "chg_20d": -2.73,
    "chg_ytd": 8.77,
    "high_52w": 46.01,
-   "from_52w_high": -4.61
+   "from_52w_high": -4.61,
+   "market": "US"
   },
   {
    "ticker": "VUG",
@@ -438,7 +465,8 @@
    "chg_20d": -4.07,
    "chg_ytd": 1.62,
    "high_52w": 92.64,
-   "from_52w_high": -10.81
+   "from_52w_high": -10.81,
+   "market": "US"
   },
   {
    "ticker": "VTV",
@@ -452,7 +480,8 @@
    "chg_20d": -2.39,
    "chg_ytd": 18.04,
    "high_52w": 230.98,
-   "from_52w_high": -2.39
+   "from_52w_high": -2.39,
+   "market": "US"
   },
   {
    "ticker": "RSP",
@@ -466,7 +495,8 @@
    "chg_20d": -1.52,
    "chg_ytd": 14.82,
    "high_52w": 223.33,
-   "from_52w_high": -1.52
+   "from_52w_high": -1.52,
+   "market": "US"
   },
   {
    "ticker": "SPY",
@@ -480,7 +510,8 @@
    "chg_20d": -3.6,
    "chg_ytd": 8.4,
    "high_52w": 779.09,
-   "from_52w_high": -5.12
+   "from_52w_high": -5.12,
+   "market": "US"
   },
   {
    "ticker": "IEF",
@@ -494,7 +525,8 @@
    "chg_20d": -1.39,
    "chg_ytd": -6.0,
    "high_52w": 97.99,
-   "from_52w_high": -7.76
+   "from_52w_high": -7.76,
+   "market": "US"
   },
   {
    "ticker": "TLT",
@@ -508,7 +540,8 @@
    "chg_20d": -2.31,
    "chg_ytd": -8.36,
    "high_52w": 90.82,
-   "from_52w_high": -12.06
+   "from_52w_high": -12.06,
+   "market": "US"
   },
   {
    "ticker": "HYG",
@@ -522,7 +555,8 @@
    "chg_20d": -1.54,
    "chg_ytd": -5.33,
    "high_52w": 81.18,
-   "from_52w_high": -5.97
+   "from_52w_high": -5.97,
+   "market": "US"
   },
   {
    "ticker": "AAPL",
@@ -536,7 +570,8 @@
    "chg_20d": -0.76,
    "chg_ytd": 27.58,
    "high_52w": 358.54,
-   "from_52w_high": -3.26
+   "from_52w_high": -3.26,
+   "market": "US"
   },
   {
    "ticker": "MSFT",
@@ -550,7 +585,8 @@
    "chg_20d": -15.96,
    "chg_ytd": -3.41,
    "high_52w": 555.8,
-   "from_52w_high": -15.96
+   "from_52w_high": -15.96,
+   "market": "US"
   },
   {
    "ticker": "NVDA",
@@ -564,7 +600,8 @@
    "chg_20d": -24.76,
    "chg_ytd": -19.27,
    "high_52w": 239.24,
-   "from_52w_high": -37.06
+   "from_52w_high": -37.06,
+   "market": "US"
   },
   {
    "ticker": "GOOGL",
@@ -578,7 +615,8 @@
    "chg_20d": 0.96,
    "chg_ytd": -6.8,
    "high_52w": 402.62,
-   "from_52w_high": -27.55
+   "from_52w_high": -27.55,
+   "market": "US"
   },
   {
    "ticker": "AMZN",
@@ -592,7 +630,8 @@
    "chg_20d": -2.73,
    "chg_ytd": 12.11,
    "high_52w": 284.02,
-   "from_52w_high": -8.89
+   "from_52w_high": -8.89,
+   "market": "US"
   },
   {
    "ticker": "META",
@@ -606,7 +645,8 @@
    "chg_20d": -0.4,
    "chg_ytd": -4.94,
    "high_52w": 777.59,
-   "from_52w_high": -19.3
+   "from_52w_high": -19.3,
+   "market": "US"
   },
   {
    "ticker": "TSLA",
@@ -620,7 +660,8 @@
    "chg_20d": 10.27,
    "chg_ytd": -5.55,
    "high_52w": 489.88,
-   "from_52w_high": -13.29
+   "from_52w_high": -13.29,
+   "market": "US"
   },
   {
    "ticker": "BTC-USD",
@@ -628,13 +669,14 @@
    "group": "기타",
    "kind": "price",
    "date": "2026-12-04",
-   "last": 50856.5898,
-   "chg_1d": -3.61,
-   "chg_5d": -15.18,
-   "chg_20d": -20.7,
-   "chg_ytd": -41.88,
+   "last": 50934.5586,
+   "chg_1d": -3.46,
+   "chg_5d": -15.05,
+   "chg_20d": -20.57,
+   "chg_ytd": -41.79,
    "high_52w": 96929.3281,
-   "from_52w_high": -47.53
+   "from_52w_high": -47.45,
+   "market": "US"
   }
  ],
  "fred": {
@@ -669,8 +711,480 @@
    "chg_bp": -3.0
   }
  },
+ "kr": {
+  "session_date": "2026-12-04",
+  "expected_session_date": "2026-12-03",
+  "stale_or_holiday": false,
+  "failed_tickers": [
+   "KTB3Y",
+   "KTB10Y"
+  ],
+  "notes": [
+   "ECOS_API_KEY 없음 - 국고채 건너뜀",
+   "KOSPI 수급 KRX(pykrx) 실패: pykrx 빈 결과",
+   "KOSDAQ 수급 KRX(pykrx) 실패: pykrx 빈 결과"
+  ],
+  "rows": [
+   {
+    "ticker": "^KS11",
+    "name": "코스피",
+    "group": "국내 지수",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 5241.5498,
+    "chg_1d": -5.01,
+    "chg_5d": 6.63,
+    "chg_20d": 3.59,
+    "chg_ytd": 24.38,
+    "high_52w": 9114.5498,
+    "from_52w_high": -42.49,
+    "market": "KR"
+   },
+   {
+    "ticker": "^KQ11",
+    "name": "코스닥",
+    "group": "국내 지수",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 711.39,
+    "chg_1d": -5.92,
+    "chg_5d": 0.34,
+    "chg_20d": 10.42,
+    "chg_ytd": -23.13,
+    "high_52w": 1226.1801,
+    "from_52w_high": -41.98,
+    "market": "KR"
+   },
+   {
+    "ticker": "^KS200",
+    "name": "코스피200",
+    "group": "국내 지수",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 812.65,
+    "chg_1d": null,
+    "chg_5d": null,
+    "chg_20d": null,
+    "chg_ytd": null,
+    "high_52w": 812.65,
+    "from_52w_high": 0.0,
+    "market": "KR"
+   },
+   {
+    "ticker": "KTB3Y",
+    "name": "국고채 3년",
+    "group": "국내 금리",
+    "kind": "yield",
+    "error": "데이터 없음",
+    "market": "KR"
+   },
+   {
+    "ticker": "KTB10Y",
+    "name": "국고채 10년",
+    "group": "국내 금리",
+    "kind": "yield",
+    "error": "데이터 없음",
+    "market": "KR"
+   },
+   {
+    "ticker": "005930.KS",
+    "name": "삼성전자",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 188800.0,
+    "chg_1d": -6.07,
+    "chg_5d": 5.42,
+    "chg_20d": 0.05,
+    "chg_ytd": 57.46,
+    "high_52w": 362500.0,
+    "from_52w_high": -47.92,
+    "market": "KR"
+   },
+   {
+    "ticker": "000660.KS",
+    "name": "SK하이닉스",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 1253000.0,
+    "chg_1d": -6.28,
+    "chg_5d": 12.88,
+    "chg_20d": 10.69,
+    "chg_ytd": 92.47,
+    "high_52w": 2919000.0,
+    "from_52w_high": -57.07,
+    "market": "KR"
+   },
+   {
+    "ticker": "373220.KS",
+    "name": "LG에너지솔루션",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 310500.0,
+    "chg_1d": -4.9,
+    "chg_5d": -1.9,
+    "chg_20d": -8.0,
+    "chg_ytd": -15.74,
+    "high_52w": 484500.0,
+    "from_52w_high": -35.91,
+    "market": "KR"
+   },
+   {
+    "ticker": "207940.KS",
+    "name": "삼성바이오로직스",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 1314000.0,
+    "chg_1d": 0.46,
+    "chg_5d": -2.74,
+    "chg_20d": -13.32,
+    "chg_ytd": -22.48,
+    "high_52w": 1965000.0,
+    "from_52w_high": -33.13,
+    "market": "KR"
+   },
+   {
+    "ticker": "005380.KS",
+    "name": "현대차",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 269500.0,
+    "chg_1d": -3.75,
+    "chg_5d": 0.19,
+    "chg_20d": -3.58,
+    "chg_ytd": -9.11,
+    "high_52w": 750000.0,
+    "from_52w_high": -64.07,
+    "market": "KR"
+   },
+   {
+    "ticker": "012450.KS",
+    "name": "한화에어로스페이스",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 721000.0,
+    "chg_1d": -3.99,
+    "chg_5d": 8.75,
+    "chg_20d": 9.24,
+    "chg_ytd": -23.38,
+    "high_52w": 1537000.0,
+    "from_52w_high": -53.09,
+    "market": "KR"
+   },
+   {
+    "ticker": "329180.KS",
+    "name": "HD현대중공업",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 253500.0,
+    "chg_1d": -6.97,
+    "chg_5d": 1.2,
+    "chg_20d": -3.43,
+    "chg_ytd": -50.2,
+    "high_52w": 745000.0,
+    "from_52w_high": -65.97,
+    "market": "KR"
+   },
+   {
+    "ticker": "105560.KS",
+    "name": "KB금융",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 149300.0,
+    "chg_1d": -0.8,
+    "chg_5d": 2.97,
+    "chg_20d": -1.13,
+    "chg_ytd": 19.73,
+    "high_52w": 186200.0,
+    "from_52w_high": -19.82,
+    "market": "KR"
+   },
+   {
+    "ticker": "035420.KS",
+    "name": "NAVER",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 162200.0,
+    "chg_1d": -4.36,
+    "chg_5d": -0.73,
+    "chg_20d": -14.72,
+    "chg_ytd": -33.11,
+    "high_52w": 287000.0,
+    "from_52w_high": -43.48,
+    "market": "KR"
+   },
+   {
+    "ticker": "068270.KS",
+    "name": "셀트리온",
+    "group": "국내 대형주",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 218000.0,
+    "chg_1d": -0.46,
+    "chg_5d": -1.36,
+    "chg_20d": 3.32,
+    "chg_ytd": 26.46,
+    "high_52w": 236666.6719,
+    "from_52w_high": -7.89,
+    "market": "KR"
+   },
+   {
+    "ticker": "091160.KS",
+    "name": "반도체",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 92610.0,
+    "chg_1d": -6.68,
+    "chg_5d": 5.74,
+    "chg_20d": 8.44,
+    "chg_ytd": 51.08,
+    "high_52w": 188345.0,
+    "from_52w_high": -50.83,
+    "market": "KR",
+    "etf": "KODEX 반도체"
+   },
+   {
+    "ticker": "305720.KS",
+    "name": "2차전지",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 12185.0,
+    "chg_1d": -5.32,
+    "chg_5d": -1.1,
+    "chg_20d": -1.54,
+    "chg_ytd": -11.99,
+    "high_52w": 22790.0,
+    "from_52w_high": -46.53,
+    "market": "KR",
+    "etf": "KODEX 2차전지산업"
+   },
+   {
+    "ticker": "091180.KS",
+    "name": "자동차",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 21865.0,
+    "chg_1d": -2.91,
+    "chg_5d": 0.62,
+    "chg_20d": -2.24,
+    "chg_ytd": -12.05,
+    "high_52w": 41515.0,
+    "from_52w_high": -47.33,
+    "market": "KR",
+    "etf": "KODEX 자동차"
+   },
+   {
+    "ticker": "139230.KS",
+    "name": "조선·중공업",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 8485.0,
+    "chg_1d": -8.02,
+    "chg_5d": 11.64,
+    "chg_20d": 9.55,
+    "chg_ytd": -36.2,
+    "high_52w": 20975.0,
+    "from_52w_high": -59.55,
+    "market": "KR",
+    "etf": "TIGER 200 중공업"
+   },
+   {
+    "ticker": "449450.KS",
+    "name": "방산",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 35100.0,
+    "chg_1d": -6.28,
+    "chg_5d": 8.47,
+    "chg_20d": 10.69,
+    "chg_ytd": -32.65,
+    "high_52w": 81560.0,
+    "from_52w_high": -56.96,
+    "market": "KR",
+    "etf": "PLUS K방산"
+   },
+   {
+    "ticker": "091170.KS",
+    "name": "은행",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 14490.0,
+    "chg_1d": -0.03,
+    "chg_5d": 3.24,
+    "chg_20d": 1.26,
+    "chg_ytd": 14.5,
+    "high_52w": 17500.0,
+    "from_52w_high": -17.2,
+    "market": "KR",
+    "etf": "KODEX 은행"
+   },
+   {
+    "ticker": "102970.KS",
+    "name": "증권",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 15230.0,
+    "chg_1d": -5.11,
+    "chg_5d": 3.57,
+    "chg_20d": 13.61,
+    "chg_ytd": -0.03,
+    "high_52w": 33555.0,
+    "from_52w_high": -54.61,
+    "market": "KR",
+    "etf": "KODEX 증권"
+   },
+   {
+    "ticker": "266420.KS",
+    "name": "헬스케어",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 15525.0,
+    "chg_1d": -3.12,
+    "chg_5d": -3.3,
+    "chg_20d": 2.1,
+    "chg_ytd": -28.39,
+    "high_52w": 25350.0,
+    "from_52w_high": -38.76,
+    "market": "KR",
+    "etf": "KODEX 헬스케어"
+   },
+   {
+    "ticker": "117460.KS",
+    "name": "에너지화학",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 10435.0,
+    "chg_1d": -4.66,
+    "chg_5d": 1.36,
+    "chg_20d": -2.75,
+    "chg_ytd": -17.54,
+    "high_52w": 19240.0,
+    "from_52w_high": -45.76,
+    "market": "KR",
+    "etf": "KODEX 에너지화학"
+   },
+   {
+    "ticker": "117680.KS",
+    "name": "철강",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 9995.0,
+    "chg_1d": -2.77,
+    "chg_5d": 2.36,
+    "chg_20d": 0.76,
+    "chg_ytd": -19.91,
+    "high_52w": 18025.0,
+    "from_52w_high": -44.55,
+    "market": "KR",
+    "etf": "KODEX 철강"
+   },
+   {
+    "ticker": "117700.KS",
+    "name": "건설",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 5820.0,
+    "chg_1d": -3.0,
+    "chg_5d": 8.99,
+    "chg_20d": 4.96,
+    "chg_ytd": 41.43,
+    "high_52w": 9730.0,
+    "from_52w_high": -40.18,
+    "market": "KR",
+    "etf": "KODEX 건설"
+   },
+   {
+    "ticker": "228790.KS",
+    "name": "화장품",
+    "group": "국내 업종",
+    "kind": "price",
+    "date": "2026-12-04",
+    "last": 3885.0,
+    "chg_1d": -3.0,
+    "chg_5d": -0.77,
+    "chg_20d": 12.28,
+    "chg_ytd": 19.54,
+    "high_52w": 5085.0,
+    "from_52w_high": -23.6,
+    "market": "KR",
+    "etf": "TIGER 화장품"
+   }
+  ],
+  "flows": {},
+  "summary": {
+   "sector_leaders": [
+    [
+     "은행",
+     -0.03
+    ],
+    [
+     "철강",
+     -2.77
+    ],
+    [
+     "자동차",
+     -2.91
+    ]
+   ],
+   "sector_laggards": [
+    [
+     "조선·중공업",
+     -8.02
+    ],
+    [
+     "반도체",
+     -6.68
+    ],
+    [
+     "방산",
+     -6.28
+    ]
+   ],
+   "bigcap_best": [
+    [
+     "삼성바이오로직스",
+     0.46
+    ],
+    [
+     "셀트리온",
+     -0.46
+    ]
+   ],
+   "bigcap_worst": [
+    [
+     "HD현대중공업",
+     -6.97
+    ],
+    [
+     "SK하이닉스",
+     -6.28
+    ]
+   ]
+  }
+ },
  "sources": {
   "prices": "Yahoo Finance (yfinance)",
-  "official_rates": "FRED, St. Louis Fed"
+  "official_rates": "FRED, St. Louis Fed",
+  "kr_rates": "한국은행 ECOS",
+  "kr_flows": "KRX(pykrx) 또는 네이버 금융"
  }
 }
