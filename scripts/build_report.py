@@ -171,13 +171,15 @@ th, td { padding: 1.7pt 4pt; border-bottom: 0.5pt solid #e0e0e0; text-align: rig
 th { color: #666; font-weight: 500; } th:first-child, td:first-child { text-align: left; }
 tr.g td { font-weight: 700; color: #666; font-size: 7.8pt; padding-top: 6pt; border-bottom: none; }
 img { width: 100%; display: block; object-fit: contain; }
-.c-idx { height: 56mm; } .c-sec { height: 60mm; } .c-heat { height: 72mm; } .c-mac { height: 50mm; }
+.c-idx { height: 60mm; } .c-sec { height: 52mm; } .c-heat { height: 66mm; } .c-mac { height: 44mm; }
+.p2 h2 { margin-top: 7pt; }
 .box { background: #f4f6f9; border-radius: 4pt; padding: 6pt 8pt; margin-bottom: 7pt; break-inside: avoid; }
 .box .m { font-size: 7.6pt; color: #666; } .box .t { font-weight: 700; margin: 1pt 0 3pt; }
 .warn { background: #fff8e6; border-left: 3pt solid #fbb315; padding: 3pt 8pt; font-size: 8pt; margin-top: 5pt; }
 .small { font-size: 7.6pt; color: #666; }
 .pb { break-before: page; }
-.tight th, .tight td { font-size: 7.6pt; padding: 1.4pt 2.5pt; }
+.tight th, .tight td { font-size: 7.2pt; padding: 0.9pt 2.5pt; }
+.tight tr.g td { padding-top: 3pt; }
 .strategy { background: #f4f6f9; border-left: 3pt solid #0e3d7e; padding: 8pt 10pt; font-size: 9.4pt; }
 """
 
@@ -223,8 +225,7 @@ def build_pdf_html(L, C) -> str:
     fred_rows = "".join(
         f'<tr><td>{e(v["name"])}</td><td>{fmt(v.get("value"), 2)}%</td><td>{chg(v.get("chg_bp"), "bp", 1)}</td><td>{e(v.get("date",""))}</td></tr>'
         for k, v in fred.items() if not k.startswith("_") and "value" in v)
-    fred_tbl = (f'<h2>공식 금리·스프레드 (FRED)</h2><table><tr><th>지표</th><th>수준</th><th>변화</th><th>기준일</th></tr>{fred_rows}</table>'
-                f'<p class="small">FRED는 하루 늦게 반영될 수 있어요.</p>') if fred_rows else ""
+    fred_tbl = (f'<h2>공식 금리·스프레드 (FRED, 하루 늦게 반영)</h2><div class="tight"><table><tr><th>지표</th><th>수준</th><th>변화</th><th>기준일</th></tr>{fred_rows}</table></div>') if fred_rows else ""
     chart = lambda n, c="": f'<img class="{c}" src="file://{(CHARTS / n).resolve()}">'
 
     return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{PDF_CSS}</style></head><body>
@@ -238,12 +239,13 @@ def build_pdf_html(L, C) -> str:
   <div><h2>간밤 시장: 왜 움직였나</h2><ul>{bullets(C.get('why_moved', []))}</ul>
        <h2>주요 이슈</h2>{issues}</div>
 </div>
-<h2>주요 지수 추이</h2>{chart('indices_6m.png', 'c-idx')}
 
-<div class="pb"></div>
+<div class="pb p2">
+<h2>주요 지수 추이</h2>{chart('indices_6m.png', 'c-idx')}
 <h2>섹터 등락</h2>{chart('sectors_1d.png', 'c-sec')}
 <h2>섹터 기간별 수익률</h2>{chart('sector_heatmap.png', 'c-heat')}
 <h2>금리·달러·유가 (3개월)</h2>{chart('macro_3m.png', 'c-mac')}
+</div>
 
 <div class="pb"></div>
 <div class="cols">
