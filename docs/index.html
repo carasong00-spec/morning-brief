@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>미국 시장 대시보드 · Morning Brief</title>
+<title>미국·국내 시장 대시보드 · Morning Brief</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 .viz-root{
@@ -70,16 +70,17 @@ a{color:var(--s1)}
 <body>
 <div class="viz-root"><div class="wrap">
   <header>
-    <h1>미국 시장 대시보드</h1>
+    <h1>미국·국내 시장 대시보드</h1>
     <div class="meta" id="meta">불러오는 중…</div>
     <div id="warn"></div>
   </header>
 
-  <section class="tiles" id="tiles" aria-label="핵심 지표"></section>
+  <section class="tiles" id="tiles" aria-label="미국 핵심 지표"></section>
+  <section class="tiles" id="tiles-kr" aria-label="국내 핵심 지표" style="margin-top:-10px"></section>
 
   <section class="card">
     <h2>지수·자산 비교</h2>
-    <div class="sub">선택한 기간의 첫날을 100으로 맞춘 상대 성과 (최대 4개)</div>
+    <div class="sub">선택한 기간의 첫날을 100으로 맞춘 상대 성과 (최대 4개, 미국·국내 자산 모두 선택 가능)</div>
     <div class="filters">
       <div class="seg" id="range"></div>
       <select id="add" aria-label="자산 추가"><option value="">+ 자산 추가</option></select>
@@ -101,14 +102,34 @@ a{color:var(--s1)}
     </section>
   </div>
 
+  <div class="grid2">
+    <section class="card">
+      <h2>국내 투자자별 순매수</h2>
+      <div class="sub" id="flows-sub">코스피, 일별 (억원)</div>
+      <div class="chart-box"><canvas id="flows"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>국내 업종 ETF 수익률 히트맵</h2>
+      <div class="sub">빨강 = 상승, 파랑 = 하락 · 열마다 색 기준을 따로 맞춤</div>
+      <div class="tbl-scroll"><table class="heat" id="heat-kr"></table></div>
+    </section>
+  </div>
+
   <section class="card">
-    <h2>전체 지표</h2>
+    <h2>국내 전체 지표</h2>
+    <div class="sub">국고채는 bp 변화 · 업종은 대표 ETF 기준</div>
+    <div class="tbl-scroll"><table id="tbl-kr"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>미국 전체 지표</h2>
     <div class="sub">금리는 bp(0.01%p) 변화, 나머지는 % 수익률 · 52주 고점 대비는 종가 기준</div>
     <div class="tbl-scroll"><table id="tbl"></table></div>
   </section>
 
   <footer>
-    자료: Yahoo Finance(yfinance), FRED(St. Louis Fed). 매 영업일 06:30 KST에 자동 갱신.
+    자료: Yahoo Finance(yfinance), FRED(St. Louis Fed), 한국은행 ECOS, 다음 금융·네이버페이 증권(수급). 매 영업일 06:30 KST에 자동 갱신.
+    원본 데이터: <a href="data/history.csv">history.csv</a>(매일 누적) · <a href="data/prices.csv">prices.csv</a> · <a href="data/prices_kr.csv">prices_kr.csv</a> · <a href="data/flows_kr.csv">flows_kr.csv</a>.
     투자 판단의 근거가 아닌 학습용 자료입니다.
   </footer>
 </div></div>
@@ -118,7 +139,7 @@ const css = n => getComputedStyle(document.querySelector('.viz-root')).getProper
 const SERIES = ['--s1','--s2','--s3','--s4'];
 const RANGES = [['1M',21],['3M',63],['6M',126],['1Y',252],['2Y',9999]];
 const state = {range:'6M', picks:['^GSPC','^IXIC','^SOX','^RUT']};
-let U, L, P, cmpChart, ratesChart;
+let U, L, P, PK, cmpChart, ratesChart, flowsChart;
 
 const fmt = (v, d=2) => v==null ? '–' : Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const sgn = (v, unit='%', d=2) => v==null ? '<span>–</span>' :
@@ -132,30 +153,38 @@ function parseCSV(t){
   return {dates, cols};
 }
 function series(t, n){
-  const out=[]; const d=P.dates, v=P.cols[t]||[];
+  const src = (P.cols[t] ? P : (PK && PK.cols[t] ? PK : P));
+  const out=[]; const d=src.dates, v=src.cols[t]||[];
   for(let i=0;i<d.length;i++) if(v[i]!=null) out.push([d[i],v[i]]);
   return n>=out.length? out : out.slice(out.length-n-1);
 }
 
 async function load(){
-  const [l,u,p] = await Promise.all([
+  const [l,u,p,pk] = await Promise.all([
     fetch('data/latest.json',{cache:'no-store'}).then(r=>r.json()),
-    fetch('data/universe.json').then(r=>r.json()),
-    fetch('data/prices.csv',{cache:'no-store'}).then(r=>r.text())]);
-  L=l; U=u; P=parseCSV(p);
+    fetch('data/universe.json',{cache:'no-store'}).then(r=>r.json()),
+    fetch('data/prices.csv',{cache:'no-store'}).then(r=>r.text()),
+    fetch('data/prices_kr.csv',{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'')]);
+  L=l; U=u; P=parseCSV(p); PK = pk ? parseCSV(pk) : null;
   render();
 }
 
 function render(){
+  const K = L.kr || {rows:[], flows:{}};
   document.getElementById('meta').textContent =
-    `미국장 기준일 ${L.us_session_date} · 갱신 ${L.generated_at_kst} KST`;
+    `미국장 ${L.us_session_date} · 국내장 ${K.session_date||'–'} · 갱신 ${L.generated_at_kst} KST`;
   const w=[];
   if(L.sample) w.push('샘플 데이터로 만든 화면입니다. 실제 시세가 아닙니다.');
   if(L.us_data_stale_or_holiday) w.push(`예상 기준일(${L.expected_session_date})의 데이터가 없습니다. 미국 휴장일이거나 수집이 지연됐을 수 있어요.`);
   if(L.failed_tickers?.length) w.push(`가져오지 못한 항목: ${L.failed_tickers.join(', ')}`);
   document.getElementById('warn').innerHTML = w.map(x=>`<div class="warn">${x}</div>`).join('');
 
-  const byT = Object.fromEntries(L.rows.map(r=>[r.ticker,r]));
+  const byT = Object.fromEntries([...L.rows, ...K.rows].map(r=>[r.ticker,r]));
+  const tile = t=>{const r=byT[t]; if(!r||r.error) return '';
+    const d = r.kind==='yield'? sgn(r.chg_1d_bp,'bp',1) : sgn(r.chg_1d);
+    const dec = r.kind==='yield'?3:(r.market==='KR' && r.group!=='국내 지수'?0:2);
+    return `<div class="tile"><div class="n">${r.market==='KR'?'🇰🇷 ':''}${r.name}</div><div class="v">${fmt(r.last, dec)}</div><div class="d">${d}</div></div>`};
+  document.getElementById('tiles-kr').innerHTML = ['^KS11','^KQ11','KTB3Y','005930.KS','000660.KS'].map(tile).join('');
   const tiles = ['^GSPC','^IXIC','^SOX','^VIX','^TNX','DX-Y.NYB','KRW=X','CL=F'];
   document.getElementById('tiles').innerHTML = tiles.map(t=>{const r=byT[t]; if(!r||r.error) return '';
     const d = r.kind==='yield'? sgn(r.chg_1d_bp,'bp',1) : sgn(r.chg_1d);
@@ -167,8 +196,8 @@ function render(){
   document.querySelectorAll('#range button').forEach(b=>b.onclick=()=>{state.range=b.dataset.k; render();});
 
   const add = document.getElementById('add');
-  add.innerHTML = '<option value="">+ 자산 추가</option>' + U.filter(u=>u.kind==='price' && !state.picks.includes(u.ticker))
-    .map(u=>`<option value="${u.ticker}">${u.group} · ${u.name}</option>`).join('');
+  add.innerHTML = '<option value="">+ 자산 추가</option>' + U.filter(u=>u.kind==='price' && !state.picks.includes(u.ticker) && (u.market!=='KR' || PK))
+    .map(u=>`<option value="${u.ticker}">${u.market==='KR'?'🇰🇷 ':''}${u.group} · ${u.name}</option>`).join('');
   add.disabled = state.picks.length>=4;
   add.onchange = ()=>{ if(add.value){ state.picks.push(add.value); render(); } };
 
@@ -185,6 +214,7 @@ function render(){
 
   const n = RANGES.find(r=>r[0]===state.range)[1];
   drawCmp(n, name); drawRates(n); drawHeat(); drawTable();
+  drawHeat(K.rows, '국내 업종', 'heat-kr'); drawTable(K.rows, 'tbl-kr'); drawFlows(K.flows||{});
 }
 
 function baseOpts(unit){
@@ -226,30 +256,43 @@ function heatColor(v, lim){
   const c = m.map((x,i)=>Math.round(x+(pole[i]-x)*t*0.9));
   return `rgb(${c.join(',')})`;
 }
-function drawHeat(){
+function drawHeat(rows=L.rows, group='섹터', id='heat'){
   const keys=[['chg_1d','1일'],['chg_5d','5일'],['chg_20d','20일'],['chg_ytd','연초 대비']];
-  const sec = L.rows.filter(r=>r.group==='섹터' && !r.error).sort((a,b)=>(b.chg_20d??0)-(a.chg_20d??0));
+  const sec = rows.filter(r=>r.group===group && !r.error).sort((a,b)=>(b.chg_20d??0)-(a.chg_20d??0));
   const lims = keys.map(([k])=>Math.max(...sec.map(r=>Math.abs(r[k]??0))));
   let h = '<tr><th>섹터</th>'+keys.map(([,n])=>`<th style="text-align:center">${n}</th>`).join('')+'</tr>';
   for(const r of sec){
-    h += `<tr><td>${r.name} <span style="color:var(--text-secondary);font-size:11px">${r.ticker}</span></td>` + keys.map(([k],j)=>{
+    h += `<tr><td>${r.name} <span style="color:var(--text-secondary);font-size:11px">${r.etf||r.ticker}</span></td>` + keys.map(([k],j)=>{
       const v=r[k]; const strong = v!=null && Math.abs(v)/(lims[j]||1)>0.6;
       return `<td title="${r.name} ${keys[j][1]}: ${v==null?'–':(v>0?'+':'')+fmt(v)+'%'}" style="background:${heatColor(v,lims[j])};color:${strong?'#fff':'inherit'}">${v==null?'–':(v>0?'+':'')+fmt(v,1)+'%'}</td>`;
     }).join('') + '</tr>';
   }
-  document.getElementById('heat').innerHTML = h;
+  document.getElementById(id).innerHTML = h;
 }
 
-function drawTable(){
+function drawTable(rows=L.rows, id='tbl'){
   let h = '<tr><th>자산</th><th>종가/수준</th><th>1일</th><th>5일</th><th>20일</th><th>연초 대비</th><th>52주 고점 대비</th><th>기준일</th></tr>';
   let g='';
-  for(const r of L.rows){
+  for(const r of rows){
     if(r.group!==g){ g=r.group; h+=`<tr class="grp"><td colspan="8">${g}</td></tr>`; }
     if(r.error){ h+=`<tr><td>${r.name}</td><td colspan="7" style="text-align:left;color:var(--text-secondary)">확인 불가</td></tr>`; continue; }
     if(r.kind==='yield') h+=`<tr><td>${r.name}</td><td>${fmt(r.last,3)}%</td><td>${sgn(r.chg_1d_bp,'bp',1)}</td><td>${sgn(r.chg_5d_bp,'bp',1)}</td><td>${sgn(r.chg_20d_bp,'bp',1)}</td><td>${sgn(r.chg_ytd_bp,'bp',1)}</td><td>–</td><td>${r.date}</td></tr>`;
-    else h+=`<tr><td>${r.name}</td><td>${fmt(r.last)}</td><td>${sgn(r.chg_1d)}</td><td>${sgn(r.chg_5d)}</td><td>${sgn(r.chg_20d)}</td><td>${sgn(r.chg_ytd)}</td><td>${sgn(r.from_52w_high)}</td><td>${r.date}</td></tr>`;
+    else h+=`<tr><td>${r.name}${r.etf?` <span style="color:var(--text-secondary);font-size:11px">${r.etf}</span>`:''}</td><td>${fmt(r.last, r.market==='KR'&&r.group!=='국내 지수'?0:2)}</td><td>${sgn(r.chg_1d)}</td><td>${sgn(r.chg_5d)}</td><td>${sgn(r.chg_20d)}</td><td>${sgn(r.chg_ytd)}</td><td>${sgn(r.from_52w_high)}</td><td>${r.date}</td></tr>`;
   }
-  document.getElementById('tbl').innerHTML = h;
+  document.getElementById(id).innerHTML = h;
+}
+
+function drawFlows(F){
+  const f = F.KOSPI; const box = document.getElementById('flows');
+  if(!f || !f.series || !f.series.length){ document.getElementById('flows-sub').textContent='수급 데이터가 아직 없어요.'; return; }
+  document.getElementById('flows-sub').textContent = `코스피, 일별 순매수 (억원) · 자료 ${f.source} · 기준일 ${f.date}`;
+  const labels = f.series.map(x=>x.date.slice(5));
+  const sets = [['개인','--s1'],['외국인','--s2'],['기관','--s3']].map(([k,c])=>({label:k, data:f.series.map(x=>x[k]),
+    backgroundColor:css(c), borderColor:css('--surface-1'), borderWidth:1, borderRadius:3}));
+  const o = baseOpts('억원'); o.interaction={mode:'index',intersect:false};
+  o.plugins.tooltip.callbacks.label = c=>`${c.dataset.label}: ${c.parsed.y>0?'+':''}${fmt(c.parsed.y,0)}억원`;
+  flowsChart?.destroy();
+  flowsChart = new Chart(box, {type:'bar', data:{labels, datasets:sets}, options:o});
 }
 
 load().catch(e=>{document.getElementById('meta').textContent='데이터를 불러오지 못했습니다: '+e.message;});
