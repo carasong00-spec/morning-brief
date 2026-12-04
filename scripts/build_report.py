@@ -124,7 +124,8 @@ def flows_meta(L):
         return ""
     v = f["KOSPI"]
     s = v.get("foreign_streak", 0)
-    streak = f" · 외국인 코스피 {abs(s)}일 연속 {'순매수' if s > 0 else '순매도'}" if s else ""
+    word = "순매수" if s > 0 else "순매도"
+    streak = (f" · 외국인 코스피 {word} 전환" if abs(s) == 1 else f" · 외국인 코스피 {abs(s)}일 연속 {word}") if s else ""
     return f"단위 억원 · 기준일 {v['date']} · 자료 {v['source']}{streak}"
 
 
@@ -132,7 +133,7 @@ def kr_sector_line(L):
     s = L.get("kr", {}).get("summary", {})
     up = ", ".join(f"{n} {v:+.2f}%" for n, v in s.get("sector_leaders", []))
     dn = ", ".join(f"{n} {v:+.2f}%" for n, v in s.get("sector_laggards", []))
-    return f"강세 {up} / 약세 {dn}" if up else ""
+    return f"상위 {up} / 하위 {dn}" if up else ""
 
 
 # ============================================================================ 메일
