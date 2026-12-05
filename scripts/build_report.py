@@ -4,7 +4,7 @@
 예약 작업(Claude)이 매일 아침 실행한다.
   입력  docs/data/latest.json   (GitHub Actions가 수집한 숫자, 미국 rows + 국내 kr)
         docs/charts/*.png       (차트)
-        commentary.json         (Claude가 그날 쓴 해설·리포트 요약·일정)
+        commentary.json         (Claude가 그날 쓴 해설·일정)
   출력  out/email.html          (Gmail htmlBody, 차트는 cid:att1~attN)
         out/MorningBrief_YYYY-MM-DD.pdf
         out/attachments.json    (메일 첨부 순서: 0=PDF, 1~N=본문 차트. 이 순서 그대로 보내야 함)
@@ -153,14 +153,6 @@ def build_email(L, C, cid: dict) -> str:
         return f'<img class="ch" src="cid:{cid[name]}" width="592" alt="{alt}">' if name in cid else ""
 
     warn = "".join(f'<div class="w">⚠ {e(n)}</div>' for n in notes_for(L, C))
-    if C.get("research"):
-        research = "".join(
-            f'<div class="box"><div class="m">{e(r.get("house",""))} · {e(r.get("analyst",""))} · {e(r.get("type",""))}</div>'
-            f'<div class="bt">{e(r["title"])}</div><ul>{bullets(r.get("points", []))}</ul>'
-            + (f'<div class="imp"><b>시사점</b> {e(r["implication"])}</div>' if r.get("implication") else "")
-            + "</div>" for r in C["research"])
-    else:
-        research = f'<p class="mute">{e(C.get("research_note", "오늘 수신된 증권사 리포트가 없습니다."))}</p>'
     cal = "".join(
         f'<tr><td class="l mute">{e(x.get("time",""))}</td><td class="l wrap">[{e(x.get("country",""))}] {e(x["event"])}</td>'
         f'<td>{e(x.get("consensus","–"))}</td><td>{e(x.get("previous","–"))}</td></tr>'
@@ -226,8 +218,6 @@ a{{color:{ACCENT}}}
 <ul>{bullets(C.get('kr_why', []))}</ul>
 {img('kr_flows_20d.png', '코스피 투자자별 누적 순매수')}
 
-<h2>증권사 리포트 요약</h2>
-{research}
 <h2>오늘의 일정 (KST)</h2>
 <table class="t" role="presentation"><tr><th class="l">시각</th><th class="l">이벤트</th><th>예상</th><th>이전</th></tr>{cal}</table>
 <h2>전략 코멘트</h2>
@@ -297,12 +287,6 @@ def build_pdf_html(L, C) -> str:
     kr_sec = [("업종 (ETF 기준)", [r["ticker"] for r in k.get("rows", []) if r["group"] == "국내 업종"])]
 
     warn = "".join(f'<div class="warn">⚠ {e(n)}</div>' for n in notes_for(L, C))
-    research = "".join(
-        f'<div class="box"><div class="m">{e(r.get("house",""))} · {e(r.get("analyst",""))} · {e(r.get("type",""))}</div>'
-        f'<div class="t">{e(r["title"])}</div><ul>{bullets(r.get("points", []))}</ul>'
-        + (f'<div style="margin-top:3pt"><b>시사점</b> {e(r["implication"])}</div>' if r.get("implication") else "")
-        + "</div>" for r in C.get("research", [])
-    ) or f'<p class="small">{e(C.get("research_note", "오늘 수신된 증권사 리포트가 없습니다."))}</p>'
     cal = "".join(
         f'<tr><td style="text-align:left">{e(x.get("time",""))}</td>'
         f'<td style="text-align:left;white-space:normal">[{e(x.get("country",""))}] {e(x["event"])}</td><td>{e(x.get("consensus","–"))}</td><td>{e(x.get("previous","–"))}</td></tr>'
@@ -359,12 +343,11 @@ def build_pdf_html(L, C) -> str:
   <div><h2>코스피 투자자별 누적 순매수</h2>{chart('kr_flows_20d.png', 'c-half')}</div>
 </div>
 <div class="cols">
-  <div><h2>증권사 리포트 요약</h2>{research}
-       <h2>오늘의 일정 (KST)</h2>
+  <div><h2>오늘의 일정 (KST)</h2>
        <table><tr><th style="text-align:left">시각</th><th style="text-align:left">이벤트</th><th>예상</th><th>이전</th></tr>{cal}</table>
        <h2>출처</h2><ul class="small">{src}<li>시세: Yahoo Finance · 미국 공식 금리: FRED · 국고채: 한국은행 ECOS · 수급: {e(flows_src(L))}</li></ul>
        <p class="small" style="margin-top:6pt">자동 수집 데이터와 Claude가 작성한 해설로 만든 학습용 자료이며, 특정 종목의 매매를 권유하지 않습니다.
-       증권사 리포트 요약은 원문을 대신하지 않으니 중요한 내용은 원문을 확인하세요.</p></div>
+</p></div>
   <div>{fred_tbl}
        <h2>국내 업종 ETF</h2>{tbl(kr_sec, 'tight')}
        <p class="small">미국 섹터·스타일·빅테크 전체 표는 누적 대시보드에서 볼 수 있어요.</p></div>
