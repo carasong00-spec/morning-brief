@@ -4,3 +4,4 @@ numpy>=1.26
 matplotlib>=3.8
 requests>=2.31
 lxml>=5.0
+adjustText>=1.0

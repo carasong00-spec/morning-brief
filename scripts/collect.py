@@ -425,6 +425,75 @@ def chart_heatmap(plt, rows, asof, sample):
 
 
 # --------------------------------------------------------------------------- main
+def chart_rotation(plt, rows, asof, sample):
+    """섹터 로테이션 사분면: x = 20일 수익률, y = 5일 수익률."""
+    sec = [r for r in rows if r["group"] == "섹터" and r.get("chg_5d") is not None and r.get("chg_20d") is not None]
+    if len(sec) < 4:
+        return
+    fig, ax = plt.subplots(figsize=(7.8, 5.3), dpi=120)
+    xs = [r["chg_20d"] for r in sec]; ys = [r["chg_5d"] for r in sec]
+    xl = max(max(abs(v) for v in xs), 1) * 1.35
+    ytop = max(max(ys), 1) * 1.38
+    ybot = min(min(ys) * 1.38, -ytop * 0.35)
+    ax.set_xlim(-xl, xl); ax.set_ylim(ybot, ytop)
+    quads = [((0, 0), xl, ytop, "#fdecec", "계속 강함", (xl * 0.97, ytop * 0.96), "right", "top"),
+             ((-xl, 0), xl, ytop, "#fff7e0", "최근 반등", (-xl * 0.97, ytop * 0.96), "left", "top"),
+             ((-xl, ybot), xl, -ybot, "#eaf1fb", "계속 약함", (-xl * 0.97, ybot * 0.92), "left", "bottom"),
+             ((0, ybot), xl, -ybot, "#f1f2f4", "최근 주춤", (xl * 0.97, ybot * 0.92), "right", "bottom")]
+    for (x0, y0), w, h, c, lab, (tx, ty), ha, va in quads:
+        ax.add_patch(plt.Rectangle((x0, y0), w, h, color=c, zorder=0))
+        ax.text(tx, ty, lab, ha=ha, va=va, fontsize=17, fontweight="bold", color="#8a919b", zorder=1)
+    ax.axhline(0, color="#9aa1ab", lw=1); ax.axvline(0, color="#9aa1ab", lw=1)
+    # 눈에 띄는 섹터: 5일·20일 기준 상위·하위
+    by5 = sorted(sec, key=lambda r: r["chg_5d"]); by20 = sorted(sec, key=lambda r: r["chg_20d"])
+    hot = {by5[-1]["name"], by5[-2]["name"], by20[-1]["name"], by20[-2]["name"], by20[0]["name"]}
+    texts = []
+    for r in sec:
+        h = r["name"] in hot
+        ax.scatter(r["chg_20d"], r["chg_5d"], s=110 if h else 70, color="#0e3d7e" if h else "#8a919b",
+                   edgecolor="white", linewidth=2, zorder=3)
+        texts.append(ax.text(r["chg_20d"], r["chg_5d"], r["name"], fontsize=15 if h else 13,
+                             fontweight="bold" if h else "normal", color="#15181d" if h else "#5b6470", zorder=4))
+    try:
+        from adjustText import adjust_text
+        adjust_text(texts, ax=ax, expand=(1.3, 1.6), arrowprops=dict(arrowstyle="-", color="#b0b6be", lw=0.8))
+    except Exception as ex:  # noqa: BLE001
+        print(f"[warn] adjustText: {ex}", file=sys.stderr)
+    ax.set_xlabel("← 최근 20일 수익률 (%) →", fontsize=14, color="#5b6470")
+    ax.set_ylabel("← 최근 5일 수익률 (%) →", fontsize=14, color="#5b6470")
+    ax.tick_params(labelsize=12)
+    ax.grid(False)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    if sample:
+        ax.text(0.5, 0.5, "샘플 데이터", transform=ax.transAxes, ha="center", va="center", fontsize=40, color="#00000015")
+    fig.tight_layout()
+    fig.savefig(CHART_DIR / "rotation.png")
+    plt.close(fig)
+
+
+def chart_sparks(plt, close):
+    """매크로 신호등용 3개월 미니 그래프 (한 달 전보다 높으면 빨강, 낮으면 파랑)."""
+    for t, fname in (("^TNX", "spark_tnx.png"), ("DX-Y.NYB", "spark_dxy.png"), ("CL=F", "spark_wti.png")):
+        if t not in close:
+            continue
+        s = close[t].dropna()
+        s = s[s.index >= s.index[-1] - pd.DateOffset(months=3)]
+        if len(s) < 5:
+            continue
+        up = s.iloc[-1] >= s.iloc[-21] if len(s) > 21 else s.iloc[-1] >= s.iloc[0]
+        col = UP if up else DOWN
+        fig, ax = plt.subplots(figsize=(3.4, 1.25), dpi=120)
+        ax.plot(s.index, s.values, color=col, lw=2.4)
+        ax.fill_between(s.index, s.values, s.min(), color=col, alpha=0.08)
+        ax.scatter([s.index[-1]], [s.iloc[-1]], color=col, s=40, zorder=3, edgecolor="white", linewidth=1.5)
+        ax.axis("off")
+        ax.margins(x=0.02, y=0.12)
+        fig.tight_layout(pad=0.1)
+        fig.savefig(CHART_DIR / fname, transparent=True)
+        plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sample", action="store_true", help="가짜 데이터로 실행 (테스트용)")
@@ -533,6 +602,8 @@ def main():
     chart_sectors(plt, rows, asof, args.sample)
     chart_macro(plt, close, asof, args.sample)
     chart_heatmap(plt, rows, asof, args.sample)
+    chart_rotation(plt, rows, asof, args.sample)
+    chart_sparks(plt, close)
     if not close_kr.empty:
         chart_indices(plt, close_kr, kr_asof, args.sample,
                       tick=[("^KS11", "코스피"), ("^KQ11", "코스닥"), ("005930.KS", "삼성전자"), ("000660.KS", "SK하이닉스")],
