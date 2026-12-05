@@ -44,7 +44,7 @@ Nothing in it may say "[예시]".
 ## 5. Send the email
 - Read `out/email.html` in full and `out/attachments.json`. Compute the sha256 of each attachment file right before sending (`sha256sum`), after the last rebuild.
 - Send ONE email with the Gmail connector's send_message tool:
-  - to: carasong00@gmail.com and hyo07042@naver.com (both in "to")
+  - to: carasong00@gmail.com ONLY. Do not send to any other address.
   - subject: `[모닝 브리프] YYYY-MM-DD(요일) 미국·국내 시장` with today's KST date
   - htmlBody: the exact content of out/email.html
   - body: a short plain-text fallback (headline + key points + "전체 내용은 첨부 PDF를 확인하세요")
