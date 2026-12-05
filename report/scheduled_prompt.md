@@ -3,7 +3,7 @@ You are producing the weekday "모닝 브리프" (US + Korea morning market brie
 ## 1. Date and data
 - Get the current date and time with the current-time tool (Asia/Seoul). Note today's KST date (YYYY-MM-DD) and Korean weekday (월/화/수/목/금).
 - Clone the public data repo: `git clone --depth 1 https://github.com/carasong00-spec/morning-brief /home/claude/morning-brief` (if the folder already exists, `git -C /home/claude/morning-brief pull`).
-- Install libraries: `pip install weasyprint pandas pypdf --break-system-packages -q`.
+- Install libraries: `pip install weasyprint pandas pypdfium2 --break-system-packages -q`.
 - Read `docs/data/latest.json`. It was produced at about 06:30 KST by GitHub Actions. Top-level `rows` are US markets (Yahoo Finance, FRED); `kr` holds Korea (`kr.rows`: KOSPI/KOSDAQ, 국고채 from 한국은행 ECOS, large caps, sector ETFs; `kr.flows`: investor net buying in 억원 from 다음 금융; `kr.summary`).
   - If `generated_at_kst` is not today, the collection run was late or failed. Wait 10 minutes, pull again, and check once more. If it is still old, continue, and add a line to `data_notes` saying that the data is from the previous collection and giving its `generated_at_kst`.
   - If `us_data_stale_or_holiday` or `kr.stale_or_holiday` is true, say so in `data_notes` and focus that market's section on the schedule and news.
@@ -37,18 +37,18 @@ Write `/home/claude/morning-brief/commentary.json` in exactly the shape of `repo
 - `dashboard_url`: "https://carasong00-spec.github.io/morning-brief/"
 Nothing in it may say "[예시]".
 
-## 4. Build the report
-- Run `python scripts/build_report.py --commentary commentary.json` from `/home/claude/morning-brief`. It writes `out/email.html`, `out/MorningBrief_<date>.pdf` and `out/attachments.json`, and prints the PDF page count.
-- The PDF should be 4 pages. Render page 1 to an image (`pdftoppm -r 60 -f 1 -l 1 -png`) and look at it to make sure it is not broken. If it runs past 5 pages, shorten `why_moved`, `issues` and `kr_why` and rebuild.
+## 4. Build the card news
+- Run `python scripts/build_cards.py --commentary commentary.json` from `/home/claude/morning-brief`. It writes 8 card images (1080×1350 PNG) to `out/cards/`, `out/email_cards.html` and `out/attachments.json`.
+- Look at every card image (Read each PNG) to make sure nothing is cut off, overlapping or empty. Cards with long text: if any text runs into the footer or off the card, shorten that field in commentary.json (fewer or shorter bullets, shorter issue bodies, shorter strategy) and rebuild. Keep each bullet to about 60 Korean characters and the strategy to about 220.
 
 ## 5. Send the email
-- Read `out/email.html` in full and `out/attachments.json`. Compute the sha256 of each attachment file right before sending (`sha256sum`), after the last rebuild.
+- Read `out/email_cards.html` in full and `out/attachments.json`. Compute the sha256 of each attachment file right before sending (`sha256sum`), after the last rebuild.
 - Send ONE email with the Gmail connector's send_message tool:
   - to: carasong00@gmail.com ONLY. Do not send to any other address.
   - subject: `[모닝 브리프] YYYY-MM-DD(요일) 미국·국내 시장` with today's KST date
-  - htmlBody: the exact content of out/email.html
-  - body: a short plain-text fallback (headline + key points + "전체 내용은 첨부 PDF를 확인하세요")
-  - attachments **in exactly the order listed in out/attachments.json** (the HTML refers to cid:att1, att2, ... by position after the PDF). The PDF goes with no inline flag; each chart PNG goes with inline true and mimeType image/png. For each, set content to `sha256:<hex>:<absolute path>` and filename to the file name.
+  - htmlBody: the exact content of out/email_cards.html
+  - body: a short plain-text fallback (headline + key points + "카드뉴스 이미지는 HTML 메일에서 볼 수 있어요")
+  - attachments: every card image **in exactly the order listed in out/attachments.json** (the HTML refers to cid:att1, att2, ... by position), each with inline true and mimeType image/png. For each, set content to `sha256:<hex>:<absolute path>` and filename to the `filename` given in attachments.json.
 - If sending fails because of a sha256 mismatch, recompute and retry once. If it still fails, deliver the headline, key points and strategy with SendUserMessage instead, and state at the top why the email failed.
 - Do not summarize securities-firm research reports; the brief has no research section.
-- Do not create artifacts. Do not commit or push anything to the repository.
+- Do not attach a PDF. Do not create artifacts. Do not commit or push anything to the repository.
