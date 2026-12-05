@@ -2,10 +2,10 @@
 """모닝 브리프 카드뉴스 + PDF + 메일 본문 생성기.
 
   입력  docs/data/latest.json, docs/charts/*.png, commentary.json (형식: report/commentary_sample.json)
-  출력  out/cards/card_01.png ... card_09.png    카드 9장 (1080×1350)
-        out/MorningBrief_YYYY-MM-DD.pdf          상세 리포트 PDF (월요일엔 마지막 쪽에 주간 리뷰 카드)
-        out/email_cards.html                     Gmail htmlBody (카드 = cid:att0~att8, 모닝 코멘트는 텍스트)
-        out/attachments.json                     첨부 순서: 카드 9장(inline) → PDF 1개 (총 10개, Gmail 한도)
+  출력  out/cards/card_01.png ...               카드 (1080×1350)
+        out/email_cards.html                     Gmail htmlBody (카드 = cid:att0~, 모닝 코멘트는 텍스트)
+        out/attachments.json                     첨부 순서 = 카드 순서 (평일 9장, 월요일 10장 = 주간 리뷰 포함)
+  마지막 줄에 LAYOUT_OK 또는 LAYOUT_PROBLEMS(글이 넘친 카드·필드)를 출력한다.
 
 사용법:  python scripts/build_cards.py --commentary commentary.json [--out out]
 렌더링: HTML → (weasyprint) PDF 한 쪽 = 카드 한 장 → (pypdfium2) PNG
@@ -352,11 +352,11 @@ def email_html(C, n, L):
     mc = e(C.get("morning_comment", "")).replace("\n", "<br>")
     src = "".join(f'<li><a href="{e(s["url"])}" style="color:{NAVY}">{e(s["title"])}</a></li>' for s in C.get("sources", []))
     dash = C.get("dashboard_url")
-    weekly = " · 주간 리뷰는 PDF 마지막 쪽" if C.get("weekday") == "월" else ""
+    weekly = " · 마지막 장은 주간 리뷰" if C.get("weekday") == "월" else ""
     return f"""<!DOCTYPE html><html><body style="margin:0;background:#eef1f5">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f5"><tr><td align="center" style="padding:18px 10px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color:#15181d">
-<tr><td style="padding:0 10px 14px;font-size:14px;color:#5b6470">{e(C['date_kst'])}({e(C['weekday'])}) 모닝 브리프 · 카드 {n}장 + 상세 리포트 PDF 첨부{weekly}<br>미국장 {e(L['us_session_date'])} · 국내장 {e(L.get('kr', {}).get('session_date', '–'))}</td></tr>
+<tr><td style="padding:0 10px 14px;font-size:14px;color:#5b6470">{e(C['date_kst'])}({e(C['weekday'])}) 모닝 브리프 · 카드 {n}장{weekly}<br>미국장 {e(L['us_session_date'])} · 국내장 {e(L.get('kr', {}).get('session_date', '–'))}</td></tr>
 <tr><td style="padding:0 10px">{imgs}</td></tr>
 <tr><td style="padding:8px 10px 0">
 <div style="background:#fef9e7;border:2px solid #f3e2a9;border-radius:14px;padding:18px 20px">
@@ -373,6 +373,48 @@ def email_html(C, n, L):
 </td></tr></table></td></tr></table></body></html>"""
 
 
+LIMITS = {"headline": 48, "key_points": 46, "take.main": 48, "take.sub": 52, "why_moved": 36, "kr_why": 36}
+
+
+def check_lengths(C):
+    """카드에 들어갈 글이 너무 긴지 미리 경고."""
+    warn = []
+    if len(C.get("headline", "")) > LIMITS["headline"]:
+        warn.append(f"headline {len(C['headline'])}자")
+    for k in ("key_points", "why_moved", "kr_why"):
+        for i, x in enumerate(C.get(k, [])):
+            if len(x) > LIMITS[k]:
+                warn.append(f"{k}[{i}] {len(x)}자")
+    for k, t in (C.get("take") or {}).items():
+        for part in ("main", "sub"):
+            if len(t.get(part, "") or "") > LIMITS[f"take.{part}"]:
+                warn.append(f"take.{k}.{part} {len(t[part])}자")
+    return warn
+
+
+def check_overflow(cards, date):
+    """렌더링 결과에서 본문이 꼬리말(하단 1262px) 아래로 내려간 카드를 찾는다."""
+    from weasyprint import HTML
+
+    body = "".join(f'<section class="card{" cover" if c else ""}"><div class="top"><span>{e(t)}</span><span>{e(date)}</span></div>'
+                   f'<div class="content" style="margin-top:30px">{b}</div></section>' for t, b, c in cards)
+    doc = HTML(string=f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{body}</body></html>',
+               base_url=str(ROOT)).render()
+    bad = []
+    for n, page in enumerate(doc.pages, 1):
+        bottom = 0
+        stack = [page._page_box]
+        while stack:
+            b = stack.pop()
+            el = getattr(b, "element", None)
+            if el is not None and "content" in (el.get("class") or "").split():
+                bottom = max(bottom, b.position_y + b.margin_height())
+            stack.extend(getattr(b, "children", []) or [])
+        if bottom > 1262:
+            bad.append(f"카드 {n}: 본문 끝 {bottom:.0f}px (한도 1262px)")
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--commentary", required=True)
@@ -384,36 +426,25 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     date = f"{C['date_kst']}({C['weekday']})"
 
-    # 카드 9장
-    render(build_cards(L, C), date, out / "cards.pdf")
+    cards = build_cards(L, C)
+    monday = C.get("weekday") == "월"
+    if monday:
+        cards.append(build_weekly(L, C))  # 월요일: 주간 리뷰를 10번째 카드로
+    render(cards, date, out / "cards.pdf")
     paths = to_png(out / "cards.pdf", out / "cards")
-
-    # 월요일: 주간 리뷰 카드 (PDF 마지막 쪽에 넣음)
-    weekly_png = None
-    if C.get("weekday") == "월":
-        render([build_weekly(L, C)], date, out / "weekly.pdf", label="주간 리뷰")
-        weekly_png = to_png(out / "weekly.pdf", out / "cards", prefix="weekly")[0]
-
-    # 상세 리포트 PDF (build_report.py 재사용)
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import build_report as br
-    from weasyprint import HTML
-    pdf_html = br.build_pdf_html(L, C)
-    if weekly_png:
-        pdf_html = pdf_html.replace("</body>", f'<div class="pb"></div><img src="file://{weekly_png.resolve()}" style="width:100%"></body>')
-    pdf_name = f"MorningBrief_{C['date_kst']}.pdf"
-    HTML(string=pdf_html, base_url=str(ROOT)).write_pdf(out / pdf_name)
-    from pypdf import PdfReader
-    pages = len(PdfReader(out / pdf_name).pages)
 
     (out / "email_cards.html").write_text(email_html(C, len(paths), L))
     att = [{"path": str(p.resolve()), "filename": f"MorningBrief_{C['date_kst']}_{i + 1:02d}.png", "mimeType": "image/png", "inline": True}
            for i, p in enumerate(paths)]
-    att.append({"path": str((out / pdf_name).resolve()), "filename": pdf_name, "mimeType": "application/pdf", "inline": False})
     (out / "attachments.json").write_text(json.dumps(att, ensure_ascii=False, indent=1))
-    print(f"완료: 카드 {len(paths)}장, PDF {pages}쪽{' (주간 리뷰 포함)' if weekly_png else ''}, 첨부 {len(att)}개")
-    if len(att) > 10:
-        print("[경고] 첨부가 10개를 넘음 - Gmail 한도 초과")
+
+    problems = check_overflow(cards, date)  # 실제로 꼬리말을 침범한 카드만 문제로 봄 (글자 수는 참고용)
+    print(f"완료: 카드 {len(paths)}장{' (주간 리뷰 포함)' if monday else ''}, 첨부 {len(att)}개")
+    if problems:
+        print("LAYOUT_PROBLEMS: " + " | ".join(problems))
+        print("→ 해당 필드를 줄이고 다시 실행하세요. (해당 카드 PNG만 열어 확인)")
+    else:
+        print("LAYOUT_OK")
 
 
 if __name__ == "__main__":
