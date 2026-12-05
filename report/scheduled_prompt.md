@@ -48,7 +48,7 @@ Nothing in it may say "[예시]".
   - subject: `[모닝 브리프] YYYY-MM-DD(요일) 미국·국내 시장` with today's KST date
   - htmlBody: the exact content of out/email_cards.html
   - body: a short plain-text fallback (headline + key points + "카드뉴스 이미지는 HTML 메일에서 볼 수 있어요")
-  - attachments: every card image **in exactly the order listed in out/attachments.json** (the HTML refers to cid:att1, att2, ... by position), each with inline true and mimeType image/png. For each, set content to `sha256:<hex>:<absolute path>` and filename to the `filename` given in attachments.json.
+  - attachments: every card image **in exactly the order listed in out/attachments.json** (the HTML refers to them as cid:att0, att1, ... by zero-based position, so the order must match exactly), each with inline true and mimeType image/png. For each, set content to `sha256:<hex>:<absolute path>` and filename to the `filename` given in attachments.json.
 - If sending fails because of a sha256 mismatch, recompute and retry once. If it still fails, deliver the headline, key points and strategy with SendUserMessage instead, and state at the top why the email failed.
 - Do not summarize securities-firm research reports; the brief has no research section.
 - Do not attach a PDF. Do not create artifacts. Do not commit or push anything to the repository.

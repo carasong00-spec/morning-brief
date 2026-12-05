@@ -3,7 +3,7 @@
 
   입력  docs/data/latest.json, docs/charts/*.png, commentary.json
   출력  out/cards/card_01.png ...       카드 이미지
-        out/email_cards.html            Gmail htmlBody (카드를 cid:att1~attN 순서로 넣음)
+        out/email_cards.html            Gmail htmlBody (카드를 cid:att0~attN-1 순서로 넣음. Gmail은 첨부 위치를 0부터 셈)
         out/attachments.json            메일 첨부 순서 (전부 inline 이미지)
 
 사용법:  python scripts/build_cards.py --commentary commentary.json [--out out]
@@ -210,7 +210,7 @@ def cards_html(L, C):
 
 def email_html(C, n, L):
     imgs = "".join(
-        f'<img src="cid:att{i + 1}" width="540" alt="카드 {i + 1}" style="width:100%;max-width:540px;display:block;margin:0 auto 14px;border-radius:12px">'
+        f'<img src="cid:att{i}" width="540" alt="카드 {i + 1}" style="width:100%;max-width:540px;display:block;margin:0 auto 14px;border-radius:12px">'
         for i in range(n))
     src = "".join(f'<li><a href="{e(s["url"])}" style="color:{NAVY}">{e(s["title"])}</a></li>' for s in C.get("sources", []))
     dash = C.get("dashboard_url")
